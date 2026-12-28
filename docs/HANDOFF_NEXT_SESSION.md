@@ -1,0 +1,11 @@
+# Handoff
+
+**Resume prompt**
+> Continue the Bangladesh Road Transport Simulator from HANDOFF_NEXT_SESSION.md. First inspect the current repository and status files, preserve all existing work, verify the last checkpoint, then continue the highest-priority unfinished task. Do not repeat completed work.
+
+- Source of record: the project's shared files, folder `bus-sim`. It is not in a GitHub repository.
+- Read first: IMPLEMENTATION_STATUS.md, TASK_BACKLOG.md, KNOWN_ISSUES.md.
+- Verify the checkpoint: run the four Node checks (each under a minute), then `tests/browser.mjs`.
+- Next task: item 1 in the backlog (feedback from a real phone), then item 2 (OpenStreetMap shapes) if access is allowed.
+- Useful facts: a -> b traffic has negative `lat`. yaw 0 is north, clockwise positive. `window.game` is the game object. Setting `window.__noloop` before load stops the frame loop so tests can step it with `game.frame(dt)`.
+- When publishing, update the same artifact, and keep the storage keys `brts.save`, `brts.save.bak` and `brts.settings`, so players keep their progress.

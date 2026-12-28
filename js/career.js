@@ -29,22 +29,22 @@ export class Jobs{
   return pick.map((x,i)=>this.make(town,x,spec,R,i))}
  make(town,x,spec,R,i=0){const km=x.len/1000,j={id:town+x.t.id+(R()*1e6|0),kind:spec.kind,from:town,to:x.t.id,len:x.len,toll:this.tolled(x.p)?spec.toll:0,stops:[]};
   // time allowance on the in-game clock, which runs 8 times faster than real time
-  j.mins=Math.round((x.len/(spec.kind==='truck'?9.2:11)+100)/60*8);
+  {const sp={exp:14.5,hwy:12,dist:9.5,rural:5.2,city:6,town:7},k=spec.kind==='truck'?.84:1;j.mins=Math.round((x.p.legs.reduce((t,l)=>t+Math.abs(l.s1-l.s0)/(sp[l.e.cls]*k),0)+150)/60*8)}
   if(spec.kind==='truck'){const[c,bn,t]=CARGO[R()*CARGO.length|0];j.cargo=c;j.cargoBn=bn;j.tons=Math.round(Math.min(spec.load/1000,t*(.75+R()*.5))*2)/2;j.pay=Math.round((j.tons*km*TONKM*(.95+R()*.25)+900+j.toll)/50)*50;j.rep=0}
   else{j.pax=Math.round(spec.seats*(.55+R()*.45));const m=this.stops(x.p,'bus',[town,x.t.id]);if(i%2===1&&m.length){const n=Math.min(2,m.length);for(let k=1;k<=n;k++)j.stops.push(m[Math.floor(k*m.length/(n+1))].town);j.stops=[...new Set(j.stops)]}j.pay=Math.round((j.pax*km*FARE*(.95+R()*.2)+500+j.stops.length*350+j.toll)/50)*50}
   return j}
  tolled(p){const T=this.w.toll;return !!T&&p.legs.some(l=>l.e===T.e&&T.s>=Math.min(l.s0,l.s1)&&T.s<=Math.max(l.s0,l.s1))}
 }
 export const CHALLENGES=[
- {id:'padma',name:'Across the Padma',from:'MAW',to:'BHA',veh:'coach',time:12*60,wx:'clear',gold:330,silver:390,bronze:480,text:'Mawa to Bhanga over the Padma Bridge in the intercity coach.'},
- {id:'night',name:'Night rain out of Dhaka',from:'DHA',to:'KER',veh:'minibus',time:21*60,wx:'heavy',gold:170,silver:215,bronze:290,text:'Leave Sayedabad after dark in heavy rain and reach Keraniganj.'},
- {id:'lanes',name:'Village lanes',from:'GAU',to:'TUN',veh:'minibus',time:16*60,wx:'cloudy',gold:560,silver:660,bronze:800,text:'Narrow rural roads from Gaurnadi through Kotalipara to Tungipara.'},
+ {id:'padma',name:'Across the Padma',from:'MAW',to:'BHA',veh:'coach',time:12*60,wx:'clear',gold:350,silver:400,bronze:480,text:'Mawa to Bhanga over the Padma Bridge in the intercity coach.'},
+ {id:'night',name:'Night rain out of Dhaka',from:'DHA',to:'KER',veh:'minibus',time:21*60,wx:'heavy',gold:125,silver:150,bronze:200,text:'Leave Sayedabad after dark in heavy rain and reach Keraniganj.'},
+ {id:'lanes',name:'Village lanes',from:'GAU',to:'TUN',veh:'minibus',time:16*60,wx:'cloudy',gold:700,silver:850,bronze:1100,text:'Narrow rural roads from Gaurnadi through Kotalipara to Tungipara.'},
  {id:'load',name:'Heavy load to Khulna',from:'GOP',to:'KHU',veh:'truck',time:8*60,wx:'fog',gold:540,silver:640,bronze:790,text:'A full truck, morning fog, and two big river bridges.'}];
 export const TUTORIAL=[
  {k:'engine',t:'Start the engine.',h:'Press E, or tap the engine button.'},
  {k:'park',t:'Release the parking brake.',h:'Press P, or tap the P button.'},
  {k:'move',t:'Pull away gently and reach 20 km/h.',h:'Hold W or the up arrow, or press the right pedal.'},
- {k:'steer',t:'Follow the blue line for 150 metres. Keep to the left side of the road.',h:'Steer with A and D, the arrow keys, or the on-screen wheel.'},
+ {k:'steer',t:'Follow the blue line for 150 metres. Keep to the left side of the road.',h:'Use A and D or the arrow keys, or turn the on-screen wheel.'},
  {k:'cam',t:'Change the camera view.',h:'Press C, or tap the camera button.'},
  {k:'horn',t:'Sound the horn.',h:'Press H, or tap the horn button.'},
  {k:'ind',t:'Switch on an indicator.',h:'Press Q for left or R for right, or tap the arrows.'},
@@ -60,7 +60,7 @@ export class Mission{
   if(this.phase==='drive'||this.phase==='exchange'){this.elapsed+=gm;this.real+=dt}
   const still=Math.abs(v.vx)<.25,bay=this.inBay(v);this.bay=bay;
   if(this.phase==='drive'){
-   const hard=Math.max(0,Math.abs(v.ax)-2.7)*7+Math.max(0,Math.abs(v.ay)-2.6)*7+(v.jolt>9?1.6:0);this.comfort=clamp(this.comfort-hard*dt,0,100);if(hard>1)this.rough=(this.rough||0)+dt;
+   const hard=Math.max(0,Math.abs(v.ax)-3.1)*5.5+Math.max(0,Math.abs(v.ay)-3)*5.5+(v.jolt>9?1.6:0);this.comfort=clamp(this.comfort-(hard||(v.vx>4?-.07:0))*dt,0,100);if(hard>1)this.rough=(this.rough||0)+dt;
    if(bay&&still){if(this.mode==='challenge'){this.finish();return}this.phase='exchange';this.prog=0}}
   if(this.phase==='load'||this.phase==='exchange'){if(!bay||!still){this.wait='move';if(this.phase==='exchange'&&!bay&&this.prog===0)this.phase='drive';return}
    if(this.job.kind==='bus'&&!door){this.wait='door';return}this.wait='';const n=this.job.kind==='bus'?Math.max(4,this.job.pax*.32):7;this.prog+=dt/n;
