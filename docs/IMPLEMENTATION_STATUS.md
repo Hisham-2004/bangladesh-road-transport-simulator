@@ -1,6 +1,6 @@
 # Implementation status
 
-Version 0.1.0, 28 December 2026. "Verified" means a test or a look at the running game in this container's Chromium. Nothing has been verified on a real phone or a real graphics card by the builder.
+Version 0.2.0, 28 December 2026. "Verified" means a test or a look at the running game in this container's Chromium. Nothing has been verified on a real phone or a real graphics card by the builder.
 
 ## 1. Implemented and verified
 | Feature | Evidence |
@@ -18,6 +18,12 @@ Version 0.1.0, 28 December 2026. "Verified" means a test or a look at the runnin
 | Quality presets and resolution change real rendering | browser save check |
 | Touch wheel and pedals, lesson finished by touch only | browser touch check |
 | Phone layouts, five screen sizes | browser touch check |
+| Upright-phone notice, turned picture, Continue Anyway, pedals in the turned picture | browser touch check |
+| Low, Medium and High switch shadows, glow, light cones and reflections | browser graphics check |
+| Instanced roadside objects, far vehicle silhouettes | browser graphics check |
+| Local reflections on the vehicle always, on the road only when wet | browser graphics check, screenshots |
+| Fog density and exposure change with hour and weather | browser graphics check |
+| Speed breaker slowing, bus stops, horn from a held-up driver | traffic check |
 | World streaming without memory growth over three long laps | browser soak check |
 
 ## 2. Implemented but not fully verified
@@ -31,11 +37,19 @@ Version 0.1.0, 28 December 2026. "Verified" means a test or a look at the runnin
 | Accessibility: HUD size, camera shake, steering help, captions, key remapping | Seen in the menus, not tested with users |
 | Difficulty and economy balance | Tuned with an automatic driver, not people |
 
+| Full screen and orientation lock | The calls are made on the first touch and at every drive start. The test browser cannot show what a real phone does |
+| Safe margins around camera cut-outs | Tried with made-up margins, not on a phone with a cut-out |
+| Surface maps, colour grading, light cones | Judged from screenshots with software drawing |
+| Horn, anti-lock and mute sounds | Not listened to |
+
 ## 3. Partially implemented
 | Feature | State |
 |---|---|
 | Road geography | Real town positions and links. Shapes between towns are approximations at 1:8 scale |
 | Landmarks | Padma Bridge is a simplified likeness. City streets and buildings are invented |
+| Building instancing | Village huts and tea stalls are instances. Town buildings are one mesh for each cell |
+| Light cones | Fade along their length, with a sharp edge at the ground |
+| Toll and check zones | Toll plaza only |
 | Pedestrians and passengers | Simple figures. Passengers appear in seats and do not walk aboard |
 | Bangla language | Signs, towns and vehicles are bilingual. Menus are in English |
 | Damage | Affects engine and value. The body does not deform |
@@ -44,7 +58,7 @@ Version 0.1.0, 28 December 2026. "Verified" means a test or a look at the runnin
 | Item | Blocked by |
 |---|---|
 | Unreal Engine 5 build and Windows installer | Unreal Engine, an Epic account and a machine with a graphics card |
-| Exact road shapes from OpenStreetMap | overpass-api.de and download.geofabrik.de are not allowed on this environment's network |
+| Exact road shapes from OpenStreetMap | overpass-api.de and download.geofabrik.de are allowed since 28 December, but connections were still being reset |
 | Real-device performance report | A real phone and a real computer |
 
 ## 5. Not implemented

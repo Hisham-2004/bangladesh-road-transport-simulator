@@ -2,7 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BRTS">
 <title>Bangladesh Road Transport Simulator</title>
 <meta name="claude:search" content="A 3D driving game in the browser: drive an intercity coach, a local minibus or a painted cargo truck between Dhaka and southern Bangladesh. Free drive, career with passenger and cargo jobs, timed challenges, a garage, a map with route guidance, traffic, rain, fog and night. Works with touch, keyboard or a game controller. Also called BRTS, a bus simulator or truck simulator. Created by Abrar.">
 <meta name="author" content="Abrar">
@@ -16,6 +20,10 @@
 <div id="touch" hidden></div>
 <div id="ui"></div>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="rotate-overlay" role="dialog" aria-labelledby="rot-bn" hidden>
+<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><g><rect x="38" y="20" width="44" height="80" rx="8"/><path d="M54 90h12"/></g></svg>
+<p id="rot-bn" lang="bn">অনুগ্রহ করে ফোনটি ঘুরিয়ে ল্যান্ডস্কেপে ধরুন</p><p>Please hold your phone sideways. If the screen does not turn by itself, use the yellow button.</p>
+<button class="btn y" id="rot-turn">Turn the game sideways</button><button class="btn g" id="rot-skip">Continue Anyway</button></div>
 <pre id="debug" hidden></pre>
 <script type="module" src="js/main.js"></script>
 </body>

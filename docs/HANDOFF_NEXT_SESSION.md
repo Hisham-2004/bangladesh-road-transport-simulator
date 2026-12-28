@@ -9,3 +9,5 @@
 - Next task: item 1 in the backlog (feedback from a real phone), then item 2 (OpenStreetMap shapes) if access is allowed.
 - Useful facts: a -> b traffic has negative `lat`. yaw 0 is north, clockwise positive. `window.game` is the game object. Setting `window.__noloop` before load stops the frame loop so tests can step it with `game.frame(dt)`.
 - When publishing, update the same artifact, and keep the storage keys `brts.save`, `brts.save.bak` and `brts.settings`, so players keep their progress.
+- Version 0.2.0 state: see CHANGELOG.md for the file list. All page positions must go through `Screen` (`game.scr.w`, `.h`, `.xy(event)`), because the picture may be turned by 90 degrees.
+- Repeated roadside objects belong in `props.js`, not in the cell mesh.

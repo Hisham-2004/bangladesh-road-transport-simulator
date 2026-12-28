@@ -22,7 +22,8 @@ export class Vehicle{
   for(let i=0;i<4;i++){const[l,f]=pts[i],g=w.ground(this.x+sin*f+cos*l,this.z-cos*f+sin*l,hs[i]);let mu=g.surf==='road'||g.surf==='yard'?1:g.surf==='walk'?.95:g.surf==='water'?.35:.58;grip+=mu/4;if(g.surf==='grass')rough+=.25;if(g.surf==='water')water++;
    if(g.surf==='road'&&g.q)g.h+=this.bump(g.q)}
   this.surf=hs[0].surf;this.q=hs[0].q||hs[2].q;this.onRoad=rough<.5;this.inWater=water>=3;
-  const mu=S.mu*(.86+.14*cond.tyres)*grip*(1-.30*this.wet*(grip>.8?1:1.2));
+  // grip by surface: worn, dusty local roads hold less than the highway, and lose more in the wet
+  const worn=this.onRoad&&this.q?this.q.e.c.surface:0,mu=this.mu=S.mu*(.86+.14*cond.tyres)*grip*(1.015-.10*worn)*(1-(.28+.09*worn)*this.wet*(grip>.8?1:1.2));
   // steering: limited by rate and by speed
   const v=Math.abs(this.vx),maxS=S.steer*Math.PI/180*lerp(1,.085,smooth(2,26,v));
   this.steer=approach(this.steer,c.steer*maxS,dt*lerp(1.1,.35,smooth(3,25,v)));
@@ -51,7 +52,7 @@ export class Vehicle{
   if(this.park)brake=Math.max(brake,m*3.2);
   // loads
   const h=S.cg*(1+.18*(this.payload||0)/S.load);let Fzf=m*(G*b-this.ax*h)/L,Fzr=m*G-Fzf;Fzf=Math.max(Fzf,m);Fzr=Math.max(Fzr,m);
-  const muB=mu*(c.abs===false?.86:1);const bMax=muB*(Fzf+Fzr);let locked=false;if(brake>bMax){brake=bMax;locked=true}
+  const muB=mu*(c.abs===false?.86:1);const bMax=muB*(Fzf+Fzr);let locked=false;if(brake>bMax){brake=bMax;locked=true;if(c.abs!==false&&v>2){this.absT=(this.absT||0)+dt;brake*=.965+.035*Math.sin(this.absT*62)}/* the pedal pulses as the valves open and close */}
   drive=clamp(drive,-mu*Fzr,mu*Fzr);
   const slope=((this.wheel[0]+this.wheel[1])-(this.wheel[2]+this.wheel[3]))/2/L;
   let Fx=drive-m*G*slope/Math.hypot(1,slope);const roll=m*G*(.0085+.07*rough+(water?.25:0)),aero=.6*S.cda*this.vx*v;
@@ -74,7 +75,7 @@ export class Vehicle{
   this.x+=(sin*this.vx+cos*this.vy)*dt;this.z+=(-cos*this.vx+sin*this.vy)*dt;this.yaw+=this.r*dt;
   this.spin+=this.vx/S.rw*dt;
   // suspension: each wheel tracks the ground, the body rides on springs
-  let wy=0;for(let i=0;i<4;i++){const j=hs[i].h+(rough?Math.sin((this.x+i*3.1)*1.7)*.03*rough*Math.min(1,v/6):0);this.wheel[i]+=(j-this.wheel[i])*Math.min(1,dt*22);wy+=this.wheel[i]/4}
+  let wy=0;for(let i=0;i<4;i++){const j=hs[i].h+(rough?Math.sin((this.x+i*3.1)*1.7)*.03*rough*Math.min(1,v/6):worn>.45?Math.sin((this.x-this.z)*1.1+i*2.3)*Math.sin(this.z*.53+i)*.011*worn*Math.min(1,v/8):0);this.wheel[i]+=(j-this.wheel[i])*Math.min(1,dt*22);wy+=this.wheel[i]/4}
   const W=this.wheel,om=2*Math.PI*S.spring,z=S.damp;
   const tp=Math.atan2((W[0]+W[1]-W[2]-W[3])/2,L)+this.ax*.0105,tr=Math.atan2((W[0]+W[2]-W[1]-W[3])/2,S.track)-this.ay*.0125*h;
   const spr=(x,vel,t,o)=>{const A=(t-x)*o*o-2*z*o*vel;vel+=A*dt;return[x+vel*dt,vel]};

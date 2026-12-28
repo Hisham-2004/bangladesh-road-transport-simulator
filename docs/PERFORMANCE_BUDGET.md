@@ -19,3 +19,24 @@ High triangles in Dhaka (743k) are above the Medium budget; High has no phone ta
 
 **Frame rate on a real phone or computer has not been measured.** No frame rate is claimed. The game lowers its drawing resolution by itself when frames are slow.
 Download: about 1.5 MB before compression.
+
+## Version 0.2.0 against 0.1.1, same machine and scenes
+Whole frame time includes software drawing, so only the difference between versions means anything.
+
+| Scene | Low | Medium | High |
+|---|---|---|---|
+| Dhaka street, 0.1.1 | 264 calls, 181k tris, 116 ms | 502, 515k, 199 ms | 552, 743k, 283 ms |
+| Dhaka street, 0.2.0 | 271, 175k, 146 ms | 512, 473k, 256 ms | 571, 707k, 353 ms |
+| Padma Bridge, 0.1.1 | 251, 60k, 103 ms | 473, 151k, 164 ms | 515, 216k, 232 ms |
+| Padma Bridge, 0.2.0 | 251, 59k, 122 ms | 478, 150k, 195 ms | 519, 215k, 271 ms |
+| Village road, 0.1.1 | 266, 77k, 105 ms | 503, 166k, 189 ms | 531, 224k, 254 ms |
+| Village road, 0.2.0 | 270, 73k, 128 ms | 504, 167k, 203 ms | 531, 226k, 269 ms |
+
+Triangles fell in towns. Drawing each frame costs 6 to 29% more in software, mostly from the extra surface maps. Game logic is unchanged at 0.3 to 0.7 ms.
+
+| Preset | Pixel limit | Shadow map | Glow | Light cones | Reflections | Cars |
+|---|---|---|---|---|---|---|
+| Low | 1 | none | no | no | sky only | 22 |
+| Medium | 1.25 | 1024 | no | 48 | 64 px, every 7 s | 38 |
+| High | 1.5 | 2048 | yes | 96 | 96 px, every 2.5 s | 55 |
+| Ultra | 2 | 4096 | yes | 160 | 160 px, every second | 75 |

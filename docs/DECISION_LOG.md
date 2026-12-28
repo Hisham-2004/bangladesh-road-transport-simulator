@@ -10,3 +10,7 @@
 | 2026-12-28 | Low quality is the default on touch devices | Phone speed is unknown |
 | 2026-12-28 | Slow vehicles pull aside for queues on narrow roads | Test drives stayed at walking pace behind rickshaws |
 | 2026-12-28 | Being hit while stopped is not penalised | Test drives lost pay for other drivers' mistakes |
+| 2026-12-28 | The game can turn its own picture | The app or browser may refuse to lock landscape |
+| 2026-12-28 | Automatic full screen on touch devices only | On a computer it would take over the screen at the first click. A button is in Settings, Display |
+| 2026-12-28 | Reflection camera draws one face at a time | Six at once would cause a hitch |
+| 2026-12-28 | Height, roughness and metal packed in one texture | A third of the memory |

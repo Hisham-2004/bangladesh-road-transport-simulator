@@ -37,7 +37,7 @@ export class Jobs{
  tolled(p){const T=this.w.toll;return !!T&&p.legs.some(l=>l.e===T.e&&T.s>=Math.min(l.s0,l.s1)&&T.s<=Math.max(l.s0,l.s1))}
 }
 export const CHALLENGES=[
- {id:'padma',name:'Across the Padma',from:'MAW',to:'BHA',veh:'coach',time:12*60,wx:'clear',gold:350,silver:400,bronze:480,text:'Mawa to Bhanga over the Padma Bridge in the intercity coach.'},
+ {id:'padma',name:'Across the Padma',from:'MAW',to:'BHA',veh:'coach',time:12*60,wx:'clear',gold:350,silver:400,bronze:530,text:'Mawa to Bhanga over the Padma Bridge in the intercity coach.'},
  {id:'night',name:'Night rain out of Dhaka',from:'DHA',to:'KER',veh:'minibus',time:21*60,wx:'heavy',gold:125,silver:150,bronze:200,text:'Leave Sayedabad after dark in heavy rain and reach Keraniganj.'},
  {id:'lanes',name:'Village lanes',from:'GAU',to:'TUN',veh:'minibus',time:16*60,wx:'cloudy',gold:700,silver:850,bronze:1100,text:'Narrow rural roads from Gaurnadi through Kotalipara to Tungipara.'},
  {id:'load',name:'Heavy load to Khulna',from:'GOP',to:'KHU',veh:'truck',time:8*60,wx:'fog',gold:540,silver:640,bronze:790,text:'A full truck, morning fog, and two big river bridges.'}];

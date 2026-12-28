@@ -9,4 +9,11 @@
 7. Menus are only in English.
 8. Truck slogans and some coach lettering are hard to read where they cross stripes.
 9. Progress is kept in one browser on one device. Use Settings, Save to copy it elsewhere.
-10. Tilt steering is not offered, because the app that shows the page does not allow it.
+10. Tilt steering is not offered.
+11. Landscape on iPhone: Safari has no orientation lock, and no full screen for pages on iPhone. Turn the phone by hand, or use "Turn the game sideways" in the notice.
+12. Landscape on Android: browsers only allow the lock in full screen. An app that shows the page inside itself can refuse both; "Turn the game sideways" works without them. None of this has been tried on a real phone.
+13. If the phone leaves full screen (a swipe or a call), it is asked for again when the next drive starts.
+14. Town buildings are one mesh for each 256 m cell, not instances. Each has a different size and shop mix, and one draw call for a whole cell is already cheaper.
+15. Light cones are cut sharply where they meet the ground. They fade along their length only.
+16. Reflections are taken from the middle of the vehicle, so mirrored objects are slightly out of place, and refresh in steps.
+17. There is a toll plaza but no police check post.

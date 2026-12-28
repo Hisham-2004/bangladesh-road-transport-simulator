@@ -17,7 +17,7 @@ export const TYPES={
  cycle:{len:1.8,wid:.6,high:1.6,m:95,v:.26,a:.6,slow:1,w:{exp:0,hwy:.6,dist:1.3,rural:.9,city:.7,town:1.2}}};
 const COLORS=[0xe8e8e6,0xd9dadc,0x2a2d33,0x8c1f1f,0x24477a,0xb8bcc0,0x5d6166,0xc9a227,0x1f6b4a,0xa8432b];
 export class Traffic{
- constructor(world,opt={}){this.w=world;this.max=opt.max??50;this.R=opt.radius??420;this.cars=[];this.peds=[];this.maxPeds=opt.peds??30;this.rand=rng(opt.seed??7);this.t=0;this.stats={spawned:0,hits:0,stuck:0,passes:0};this.id=0;this.lanes=new Map();
+ constructor(world,opt={}){this.w=world;this.max=opt.max??50;this.R=opt.radius??420;this.cars=[];this.peds=[];this.maxPeds=opt.peds??30;this.rand=rng(opt.seed??7);this.t=0;this.stats={stops:0,horns:0,spawned:0,hits:0,stuck:0,passes:0};this.id=0;this.lanes=new Map();this.stops=new Map();
   for(const N of Object.values(world.nodes))if(N.signal)N.ph={i:0,t:0,g:true}}
  clear(){this.cars.length=0;this.peds.length=0;for(const N of Object.values(this.w.nodes))N.occ=null}
  // signals: one approach is green at a time
@@ -36,6 +36,8 @@ export class Traffic{
  #want(c){const E=c.e,k=clamp(c.s/E.step,0,E.n-1)|0;let v=E.c.limit*c.T.v*c.k;if(E.cls!=='exp'&&!E._t){E._t=new Uint8Array(E.n);for(let i=0;i<E.n;i++)E._t[i]=this.w.townAt(E.x[i],E.z[i])?1:0}if(E.cls!=='exp'&&E._t[k])v=Math.min(v,38*c.k);if(this.wet)v*=.86;
   // ease off before bends
   const a=clamp(k+c.dir*4,0,E.n-1),b=clamp(k+c.dir*10,0,E.n-1);const bend=Math.abs(E.tx[a]*E.tz[b]-E.tz[a]*E.tx[b])/(6*E.step);if(bend>1e-4)v=Math.min(v,Math.sqrt(1.9/bend)*3.6);
+  // slow for speed breakers
+  for(const b of E.bumps){const d=(b-c.s)*c.dir;if(d>-3&&d<60)v=Math.min(v,Math.sqrt((c.T.m>5000?18:26)**2+Math.max(0,d-3)*46))}
   const tl=this.w.toll;if(tl&&E===tl.e&&Math.abs(c.s-tl.s)<45)v=Math.min(v,20);return v/3.6}
  #pose(c){const o=this._o||(this._o={});if(c.mode==='road'){const p=this.w.at(c.e,c.s,c.lat,o);const f=this.w.at(c.e,c.s+c.dir*2,0,this._p||(this._p={}));c.x=p.x;c.z=p.z;c.y=p.y;c.pitch=Math.atan2((f.y-p.y),2);const sl=Math.atan2(c.latV||0,Math.max(c.v,2));c.yaw=Math.atan2(p.tx*c.dir,-p.tz*c.dir)+sl*c.dir;if(c.e.walk===0&&Math.abs(c.lat)>c.e.half)c.y-=.02}
   else if(c.mode==='turn'){const t=clamp(c.u/c.L,0,1),u=1-t,[A,B,C,D]=c.bz;const X=(a,b,cc,d)=>u*u*u*a+3*u*u*t*b+3*u*t*t*cc+t*t*t*d,Y=(a,b,cc,d)=>3*u*u*(b-a)+6*u*t*(cc-b)+3*t*t*(d-cc);c.x=X(A[0],B[0],C[0],D[0]);c.z=X(A[1],B[1],C[1],D[1]);const dx=Y(A[0],B[0],C[0],D[0]),dz=Y(A[1],B[1],C[1],D[1]);c.yaw=Math.atan2(dx,-dz);c.y=0;c.pitch=0}}
@@ -89,21 +91,26 @@ export class Traffic{
       if(pv*c.dir<-1&&d<70)c.flash=.5}}}
    const rem=this.#left(c),N=this.#node(c);if(rem<70&&!c.next)this.#plan(c);let want=this.#want(c);
    // on narrow roads slow vehicles pull onto the verge for whoever is held up behind them, sooner when the player sounds the horn
-   if(lead?.T?.slow&&!lead.ghost&&c.type!=='moto'&&gap<11&&lv<want*.65)lead.held=(lead.held||0)+dt*2;
+   if(lead?.T?.slow&&!lead.ghost&&gap<11&&lv<want*.65)lead.held=(lead.held||0)+dt*2;
    if(c.T.slow&&c.type!=='moto'&&E.c.n===1&&c.lane<E.c.n){const kb=clamp(c.s/E.step,0,E.n-1)|0;if(P&&P.e===E){const d=(c.s-P.s)*c.dir;if(d>2&&d<(pl.horn?45:22)&&Math.cos(pl.yaw-pyaw)*c.dir>.7&&Math.abs(P.lat-c.lat)<4.5)c.held=(c.held||0)+dt*(pl.horn?7:2)}
     c.held=Math.max(0,(c.held||0)-dt);if(c.held>2.5&&!E.bridge[kb]&&rem>40)c.give=2.5;else if(c.give>0){c.give-=dt;if(c.give<=0&&(arr.some(o=>o!==c&&!o.ghost&&(c.s-o.s)*c.dir>-6&&(c.s-o.s)*c.dir<26)||P&&P.e===E&&Math.abs((c.s-P.s)*c.dir)<24))c.give=.5}if(c.give>0)want=Math.min(want,c.off?0.3:2)}
    c.off=c.give>0&&Math.abs(c.lat-this.w.laneLat(E,c.dir,c.lane))>1.6;
    if(rem<45){const vt=N.ends.length>2?(c.turn?5:7.5):12;want=Math.min(want,Math.sqrt(vt*vt+2*1.6*Math.max(0,rem)));if(N.ends.length>2)c.ind=c.turn;
     const need=c.v*c.v/(2*2.2)+7;if(rem<Math.max(need,9)&&!this.#clearTo(c,N,pl)){const g=rem-c.T.len/2-1;if(g<gap){gap=Math.max(g,.05);lv=0;lead=null}}}
+   // buses draw in to the kerb at stops, wait a few seconds with the left indicator on, and pull out again
+   if((c.type==='local'||c.type==='bus'&&c.seed<.4)&&E.stops.length&&c.lane===E.c.n-1&&!c.pass){if(c.dwell>0){c.dwell-=dt;want=0;c.ind=c.dwell<1.2?1:-1;if(c.dwell<=0){c.dwell=0;c.stopQ=null;c.pull=0;this.stats.stops++}}
+    else{const q=E.stops.find(q=>q.dir===c.dir&&q.id!==c.lastStop&&(q.s-c.s)*c.dir>-1&&(q.s-c.s)*c.dir<75);if(q){const d=(q.s-c.s)*c.dir;c.ind=-1;c.pull=1;want=Math.min(want,Math.sqrt(2*1.0*Math.max(0,d-.5))+.25);if(d<1.6&&c.v<1.2){c.lastStop=q.id;c.dwell=5+c.seed*4}}else if(c.pull){c.pull=0;c.ind=0}}}
+   // a driver held up by the player, or meeting them on the wrong side, sounds the horn
+   if(P&&lead===pl){const slow=want>4&&lv<want*.35&&gap<16||pv*c.dir<-2;c.hk=slow?(c.hk||0)+dt:0;if(c.hk>(pv*c.dir<-2?.4:3.5+c.seed*4)){c.hk=-4-c.seed*6;this.stats.horns++;this.onHorn?.(c)}}else c.hk=Math.min(c.hk||0,0);
    for(const p of this.peds)if(p.cross&&p.e===E){const d=(p.s-c.s)*c.dir;if(d>0&&d<40&&Math.abs(p.lat-c.lat)<2.6){const g=d-c.T.len/2-2;if(g<gap){gap=g;lv=0}}}
    this.#lanes(c,E,gap,lv,lead,rem,want,P,dt);
    this.#idm(c,want,gap,lv,dt);if(c.v<.15)c.wait+=dt;else c.wait=Math.max(0,c.wait-dt*4);
    c.s+=c.v*c.dir*dt;c.flash=Math.max(0,(c.flash||0)-dt);
-   const tl=c.pass?-c.dir*(-1)*E.c.lane*.5:this.w.laneLat(E,c.dir,c.lane)+(c.give>0?Math.sign(this.w.laneLat(E,c.dir,c.lane))*1.95:0);const dl=clamp(tl-c.lat,-1,1)*Math.min(1.5,(c.give>0||c.off?.8:.25)+c.v*.16);c.latV=dl*c.dir;c.lat+=dl*dt*1.2;
+   const tl=c.pass?-c.dir*(-1)*E.c.lane*.5:this.w.laneLat(E,c.dir,c.lane)+(c.give>0?Math.sign(this.w.laneLat(E,c.dir,c.lane))*1.95:c.pull?Math.sign(this.w.laneLat(E,c.dir,c.lane))*Math.min(1.3,E.c.shoulder*.8):0);const dl=clamp(tl-c.lat,-1,1)*Math.min(1.5,(c.give>0||c.off?.8:.25)+c.v*.16);c.latV=dl*c.dir;c.lat+=dl*dt*1.2;
    if(this.#left(c)<=0){if(!c.next)this.#plan(c);c.pass=0;this.#enter(c,N)}
    this.#pose(c)}
   this.#walkers(dt,pl)}
- #idm(c,v0,gap,lv,dt){const T=c.T,a=T.a,b=2.2,s0=T.slow?1.2:2.2,th=1.25,v=c.v;const ss=s0+Math.max(0,v*th+v*(v-lv)/(2*Math.sqrt(a*b)));let ac=a*(1-Math.pow(v/Math.max(v0,.1),4)-(gap<1e8?(ss/Math.max(gap,.3))**2:0));ac=clamp(ac,-7,a);c.v=Math.max(0,v+ac*dt);c.brake=ac<-.6||c.v<.1?1:0}
+ #idm(c,v0,gap,lv,dt){if(v0<=0){c.v=Math.max(0,c.v-3*dt);c.brake=1;return}const T=c.T,a=T.a,b=2.2,s0=T.slow?1.2:2.2,th=1.25,v=c.v;const ss=s0+Math.max(0,v*th+v*(v-lv)/(2*Math.sqrt(a*b)));let ac=a*(1-Math.pow(v/Math.max(v0,.1),4)-(gap<1e8?(ss/Math.max(gap,.3))**2:0));ac=clamp(ac,-7,a);c.v=Math.max(0,v+ac*dt);c.brake=ac<-.6||c.v<.1?1:0}
  // lane choice on multi-lane roads, cautious overtaking on two-lane roads
  #lanes(c,E,gap,lv,lead,rem,want,P,dt){c.lc=(c.lc||0)-dt;const free=(dir,lane,back,ahead)=>{for(const o of this.lanes.get(E.i*32+(dir>0?16:0)+lane)||[]){const d=(o.s-c.s)*c.dir;if(d>-back&&d<ahead&&o!==c&&o.c!==c)return false}if(P&&P.e===E){const d=(P.s-c.s)*c.dir;if(d>-back-8&&d<ahead+6&&Math.abs(P.lat-this.w.laneLat(E,dir,lane))<2.6)return false}return true};
   if(c.lane>=E.c.n||c.T.slow&&E.c.n===1&&c.type!=='moto')return;

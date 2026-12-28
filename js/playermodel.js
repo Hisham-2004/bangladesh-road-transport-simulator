@@ -1,7 +1,7 @@
 // Bangladesh Road Transport Simulator. Created by Abrar. © 2026 Abrar. All rights reserved.
 // Detailed player vehicles: bodies cut from outlines with real window openings, a working cabin, lights, doors and wipers.
 import * as T from '../vendor/three.module.min.js';
-import {cv,tex} from './textures.js';import {Shape} from './actors.js';import {clamp,lerp,rng} from './util.js';
+import {cv,tex,rustTex} from './textures.js';import {Shape} from './actors.js';import {clamp,lerp,rng} from './util.js';
 const F="'Hind Siliguri','Noto Sans Bengali','Nirmala UI',sans-serif";
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 export class PlayerModel{
@@ -10,12 +10,14 @@ export class PlayerModel{
   const m=this.mat={paint:mk({color:C[0],roughness:.38,metalness:.15,cc:1}),paint2:mk({color:C[1],roughness:.4,cc:1}),accent:mk({color:C[2],roughness:.4,cc:1}),black:mk({color:0x15161a,roughness:.6}),rubber:mk({color:0x111112,roughness:.95}),chrome:mk({color:0xd9dde0,roughness:.18,metalness:1}),steel:mk({color:0x8a8f94,roughness:.45,metalness:.7}),dash:mk({color:0x2b2c30,roughness:.8}),dash2:mk({color:0x3c3a38,roughness:.75}),seat:mk({color:spec.model==='minibus'?0x2c5a86:0x7a2230,roughness:.95}),seat2:mk({color:0xd8cfbf,roughness:.95}),floor:mk({color:0x4b4640,roughness:.9}),lining:mk({color:0x9c958a,roughness:.9,side:T.DoubleSide}),wood:mk({color:0x8a6236,roughness:.85}),
    glass:new T.MeshStandardMaterial({color:0x223038,roughness:.05,metalness:.1,transparent:true,opacity:.42,side:T.DoubleSide,depthWrite:false}),screen:new T.MeshStandardMaterial({color:0x9fb8bd,roughness:.04,metalness:0,transparent:true,opacity:.16,side:T.DoubleSide,depthWrite:false})};
   for(const[k,c,i]of[['head',0xfff2d8,0],['tail',0xff1a10,0],['brake',0xff1a10,0],['rev',0xffffff,0],['indL',0xff8a10,0],['indR',0xff8a10,0],['cab',0xfff0d0,0],['mark',0xffa020,0]])this.lampM[k]=new T.MeshStandardMaterial({color:k==='head'||k==='rev'||k==='cab'?0xe8e8e2:k.startsWith('ind')||k==='mark'?0xb06a18:0x7a1010,emissive:c,emissiveIntensity:i,roughness:.3});
-  this.half=spec.wid/2;this.a=spec.wb*.54;this.zf=-(this.a+(spec.len-spec.wb-spec.rear));this.zr=spec.wb-this.a+spec.rear;this.zFA=-this.a;this.zRA=spec.wb-this.a;this.wheels=[];
+  if(phys&&spec.model!=='coach'){const r=rustTex();Object.assign(m.steel,{map:r.map,roughnessMap:r.surf,metalnessMap:r.surf,bumpMap:r.surf,bumpScale:1.2,roughness:1,metalness:1});m.steel.color.set(0xb9bcc0)}this.half=spec.wid/2;this.a=spec.wb*.54;this.zf=-(this.a+(spec.len-spec.wb-spec.rear));this.zr=spec.wb-this.a+spec.rear;this.zFA=-this.a;this.zRA=spec.wb-this.a;this.wheels=[];
   this[spec.model==='truck'?'truck':'bus']();this.#wheels();this.#gauges();
   this.root.traverse(o=>{if(o.isMesh){o.castShadow=q.shadow>0&&!o.material.transparent;o.receiveShadow=true}});
   this.head=new T.SpotLight(0xffeccd,0,95,.62,.55,1.25);this.head.position.set(0,1,this.zf-.1);this.head.target.position.set(0,-1.4,this.zf-24);this.body.add(this.head,this.head.target);
   this.cabL=new T.PointLight(0xffe6c0,0,7,1.6);this.cabL.position.set(0,this.eye.y+.7,this.eye.z+1.2);this.body.add(this.cabL)}
- dispose(){this.root.traverse(o=>{if(o.isMesh)o.geometry.dispose()});for(const m of[...Object.values(this.mat),...Object.values(this.lampM)]){m.map?.dispose();m.dispose()}}
+ // surroundings from the reflection probe on everything glossy
+ reflect(tex,k){for(const n of['paint','paint2','accent','chrome','steel','glass','screen']){const m=this.mat[n];m.envMap=tex;m.envMapIntensity=k*(n==='screen'?.8:1)}}
+ dispose(){this.root.traverse(o=>{if(o.isMesh)o.geometry.dispose()});for(const m of[...Object.values(this.mat),...Object.values(this.lampM)]){for(const k of['map','roughnessMap'])m[k]?.dispose();m.dispose()}}
  add(g,m,x=0,y=0,z=0,p=this.body){const o=new T.Mesh(g,typeof m==='string'?(this.mat[m]||this.lampM[m]):m);o.position.set(x,y,z);p.add(o);return o}
  bx(w,h,d,m,x,y,z,p){return this.add(new T.BoxGeometry(w,h,d),m,x,y,z,p)}
  cyl(r,h,m,x,y,z,ax='y',p,seg=14,r2){const o=this.add(new T.CylinderGeometry(r2??r,r,h,seg),m,x,y,z,p);if(ax==='x')o.rotation.z=Math.PI/2;if(ax==='z')o.rotation.x=Math.PI/2;return o}

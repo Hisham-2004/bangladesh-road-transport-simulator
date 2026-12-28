@@ -33,7 +33,7 @@ export class Network{
   if(amp){const q=[pts[0]];for(let k=0;k<pts.length-1;k++){const[ax,az]=pts[k],[bx,bz]=pts[k+1],L=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.round(L/330));
     for(let j=1;j<=n;j++){const t=j/n,w=j===n?0:(hash2(i*31+k,j,7)-.5)*2*amp*Math.min(L,900)*.5;q.push([lerp(ax,bx,t)-(bz-az)/L*w,lerp(az,bz,t)+(bx-ax)/L*w])}}pts=q}
   const line=resample(spline(pts,8),STEP),n=line.length;
-  const E={i,id:e.a+'-'+e.b,a:e.a,b:e.b,cls:e.cls,c,road:e.road,name:e.name,n,x:new Float64Array(n),z:new Float64Array(n),h:new Float32Array(n),tx:new Float32Array(n),tz:new Float32Array(n),bridge:new Uint8Array(n),gap:new Uint8Array(n),bumps:[],holes:[],trim:[0,0]};
+  const E={i,id:e.a+'-'+e.b,a:e.a,b:e.b,cls:e.cls,c,road:e.road,name:e.name,n,x:new Float64Array(n),z:new Float64Array(n),h:new Float32Array(n),tx:new Float32Array(n),tz:new Float32Array(n),bridge:new Uint8Array(n),gap:new Uint8Array(n),bumps:[],holes:[],stops:[],trim:[0,0]};
   E.half=c.median/2+c.n*c.lane+c.shoulder;E.walk=c.sidewalk||0;
   line.forEach((p,k)=>{E.x[k]=p[0];E.z[k]=p[1]});
   E.step=Math.hypot(E.x[1]-E.x[0],E.z[1]-E.z[0]);E.len=E.step*(n-1);
@@ -121,6 +121,10 @@ export class Network{
   }}
  #features(){ // speed breakers at town entries, potholes on worn roads, toll plaza
   for(const E of this.edges){let inT=false;for(let k=0;k<E.n;k++){const s=k*E.step,t=!!this.townAt(E.x[k],E.z[k]);if(k&&t!==inT&&['hwy','dist','rural'].includes(E.cls)&&s>E.trim[0]+30&&s<E.len-E.trim[1]-30&&!E.bridge[k])E.bumps.push(s);inT=t}
+   // bus stops in towns, one for each direction; busy small streets also get a speed breaker
+   if(E.cls!=='exp'&&E.cls!=='rural')for(const dir of[1,-1])for(let s=E.trim[0]+(dir>0?95:135);s<E.len-E.trim[1]-60;s+=430){const k=clamp(Math.round(s/E.step),0,E.n-1);if(this.townAt(E.x[k],E.z[k])&&!E.bridge[k]&&!E.gap[k]&&!this.siteNear(E.x[k],E.z[k],26)&&!E.bumps.some(b=>Math.abs(b-s)<16))E.stops.push({s,dir,id:E.i*100+E.stops.length})}
+   if(E.cls==='town'||E.cls==='rural')for(let s=E.trim[0]+230;s<E.len-E.trim[1]-120;s+=460){const k=clamp(Math.round(s/E.step),0,E.n-1),t=this.townAt(E.x[k],E.z[k]);if(t&&!E.bridge[k]&&!E.gap[k]&&!E.bumps.some(b=>Math.abs(b-s)<120)&&!E.stops.some(b=>Math.abs(b.s-s)<16))E.bumps.push(s)}
+   E.bumps.sort((a,b)=>a-b);
    const dens=E.c.surface>.5?E.c.surface*.011:E.cls==='hwy'?.002:0;for(let s=E.trim[0]+20;s<E.len-E.trim[1]-20;s+=9){if(hash2(E.i*7+3,s|0,11)<dens*9&&!E.bridge[(s/E.step)|0])E.holes.push({s,lat:(hash2(E.i,s|0,12)-.5)*2*(E.half-1.2),r:.45+hash2(E.i,s|0,13)*.7})}}
   const P=this.edge('MAW','JAJ');if(P)this.toll={e:P,s:P.trim[0]+44,name:'Padma Bridge toll plaza'};
  }
