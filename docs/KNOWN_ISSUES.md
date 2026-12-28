@@ -5,7 +5,7 @@
 3. Long queues can form behind slow vehicles on narrow village roads.
 4. Traffic sometimes does not give way when you pull out of a terminal. Wait for a gap.
 5. Traffic that has been stuck for a long time is removed when it is far from the player.
-6. Road shapes between towns are approximate, and distances are one eighth of the real ones.
+6. Road shapes between towns are approximate, and distances are one eighth of the real ones. The OpenStreetMap servers were allowed on 28 December 2026, but every connection was reset (last try 14:11 UTC). Automatic retries have stopped. A map extract uploaded by hand would work instead.
 7. Menus are only in English.
 8. Truck slogans and some coach lettering are hard to read where they cross stripes.
 9. Progress is kept in one browser on one device. Use Settings, Save to copy it elsewhere.
