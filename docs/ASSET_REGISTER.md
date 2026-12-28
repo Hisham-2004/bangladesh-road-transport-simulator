@@ -2,6 +2,7 @@
 
 | Item | Source | Licence | Where |
 |---|---|---|---|
+| The game itself | Created by Abrar | © 2026 Abrar, all rights reserved | COPYRIGHT.txt |
 | three.js r180 and post-processing files | three.js authors | MIT | vendor/, vendor/LICENSE |
 | Hind Siliguri font | Indian Type Foundry | SIL OFL 1.1 | fonts/, fonts/OFL.txt |
 | Town coordinates | GeoNames | CC BY 4.0, credited in game | data/world.json |

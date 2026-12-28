@@ -1,3 +1,4 @@
+// Bangladesh Road Transport Simulator. Created by Abrar. © 2026 Abrar. All rights reserved.
 // Every texture in the game is drawn here at start-up. There are no image files and no third-party art.
 import * as T from '../vendor/three.module.min.js';
 import {rng,clamp,lerp} from './util.js';

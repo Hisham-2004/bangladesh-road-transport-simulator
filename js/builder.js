@@ -1,3 +1,4 @@
+// Bangladesh Road Transport Simulator. Created by Abrar. © 2026 Abrar. All rights reserved.
 // Collects boxes, cylinders and quads into one mesh so that a whole block of buildings is a single draw call.
 import * as T from '../vendor/three.module.min.js';
 export const tile=(i,u,v,o)=>{const p=.012;return[((i&7)+p+u*(1-2*p))/8,1-((i>>3)+p+(1-v)*(1-2*p))/8]};

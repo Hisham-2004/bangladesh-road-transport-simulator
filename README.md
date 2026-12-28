@@ -1,5 +1,7 @@
 # Bangladesh Road Transport Simulator (BRTS)
 
+Created by Abrar. © 2026 Abrar. All rights reserved. See COPYRIGHT.txt.
+
 A 3D bus and truck driving game set on a 1:8 scale approximation of the roads between Dhaka and Barishal, Patuakhali, Khulna, Gopalganj, Faridpur, Madaripur and Shariatpur. It runs in a web browser. There is no build step.
 
 ## Start it

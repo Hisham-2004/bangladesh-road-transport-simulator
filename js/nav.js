@@ -1,3 +1,4 @@
+// Bangladesh Road Transport Simulator. Created by Abrar. © 2026 Abrar. All rights reserved.
 // Shortest path on the road graph, turn instructions, rerouting. Distances follow the road, never a straight line.
 import {clamp,angDiff} from './util.js';
 export class Navigator{

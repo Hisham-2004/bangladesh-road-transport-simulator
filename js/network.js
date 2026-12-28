@@ -1,3 +1,4 @@
+// Bangladesh Road Transport Simulator. Created by Abrar. © 2026 Abrar. All rights reserved.
 // Road network and terrain model. Pure data and maths: no rendering code, so another engine can reuse it.
 // Conventions: x east, z south, y up, metres. Edge direction a->b. "lat" is metres to the RIGHT of the edge direction.
 // Traffic keeps LEFT, so a vehicle going a->b has negative lat, and b->a has positive lat.

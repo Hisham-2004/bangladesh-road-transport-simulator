@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.1, 28 December 2026
+Creator name and copyright notice on the loading screen, main menu, pause screen, credits and in every own code file.
+
 ## 0.1.0, 28 December 2026
 First playable browser build: 18 towns, 5 vehicles, traffic, weather, day and night, career, free drive, challenges, lesson, map, saves, touch controls.
 

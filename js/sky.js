@@ -1,3 +1,4 @@
+// Bangladesh Road Transport Simulator. Created by Abrar. © 2026 Abrar. All rights reserved.
 // Sky, sun, moon, clouds, fog, rain and lightning. The sky also supplies the reflections.
 import * as T from '../vendor/three.module.min.js';
 import {clamp,lerp,smooth} from './util.js';import {U} from './materials.js';

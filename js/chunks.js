@@ -1,3 +1,4 @@
+// Bangladesh Road Transport Simulator. Created by Abrar. © 2026 Abrar. All rights reserved.
 // Streams the world in 256 m cells: ground, roads, bridges, buildings, plants, props and their colliders.
 import * as T from '../vendor/three.module.min.js';
 import {rng,lerp,clamp,smooth,hash2,noise2} from './util.js';

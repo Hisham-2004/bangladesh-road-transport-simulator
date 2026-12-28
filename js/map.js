@@ -1,3 +1,4 @@
+// Bangladesh Road Transport Simulator. Created by Abrar. © 2026 Abrar. All rights reserved.
 // Mini map and full map. Both are drawn from the same road graph that the game drives on.
 import {clamp} from './util.js';
 const COL={exp:['#d8452b',13],hwy:['#e8952a',10],dist:['#f4d35a',8],rural:['#fff',6],city:['#fff',10],town:['#fff',7]};

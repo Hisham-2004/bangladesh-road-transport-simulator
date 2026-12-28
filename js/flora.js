@@ -1,3 +1,4 @@
+// Bangladesh Road Transport Simulator. Created by Abrar. © 2026 Abrar. All rights reserved.
 // Plant shapes built from leaf cards on simple trunks. Each kind has a near mesh and a light far mesh.
 import * as T from '../vendor/three.module.min.js';
 import {rng} from './util.js';

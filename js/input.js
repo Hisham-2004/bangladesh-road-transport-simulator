@@ -1,3 +1,4 @@
+// Bangladesh Road Transport Simulator. Created by Abrar. © 2026 Abrar. All rights reserved.
 // Keyboard, game controller and touch input combined into one set of driving controls.
 import {clamp,approach} from './util.js';
 export const ACTIONS={throttle:['Accelerate','KeyW'],brake:['Brake','KeyS'],left:['Steer left','KeyA'],right:['Steer right','KeyD'],engine:['Engine start or stop','KeyE'],park:['Parking brake','KeyP'],reverse:['Reverse or drive','KeyX'],gearUp:['Gear up','BracketRight'],gearDown:['Gear down','BracketLeft'],clutch:['Clutch (manual)','ShiftLeft'],camera:['Change camera','KeyC'],horn:['Horn','KeyH'],indL:['Left indicator','KeyQ'],indR:['Right indicator','KeyR'],hazard:['Hazard lights','KeyF'],lights:['Headlights','KeyL'],cab:['Cabin light','KeyK'],door:['Doors','KeyO'],wiper:['Wipers','KeyI'],map:['Map','KeyM'],rescue:['Return to road','KeyG'],pause:['Pause','Escape']};

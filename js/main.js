@@ -1,3 +1,4 @@
+// Bangladesh Road Transport Simulator. Created by Abrar. © 2026 Abrar. All rights reserved.
 // Game loop: ties the simulation, the streamed world, cameras, missions and menus together.
 import * as T from '../vendor/three.module.min.js';
 import {clamp,lerp,smooth,approach,angDiff,noise2} from './util.js';

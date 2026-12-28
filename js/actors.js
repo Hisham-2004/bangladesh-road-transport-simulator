@@ -1,3 +1,4 @@
+// Bangladesh Road Transport Simulator. Created by Abrar. © 2026 Abrar. All rights reserved.
 // Traffic and pedestrian models, drawn with one instanced mesh per type.
 import * as T from '../vendor/three.module.min.js';
 import {TYPES} from './traffic.js';import {hex} from './builder.js';

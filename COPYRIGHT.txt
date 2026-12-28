@@ -1,0 +1,8 @@
+Bangladesh Road Transport Simulator. Created by Abrar. © 2026 Abrar. All rights reserved.
+
+Please do not copy, re-upload or sell this game, or remove the creator's name, without Abrar's permission.
+This notice covers the game's own code, art, sound and text. It does not cover:
+- vendor/ (three.js, MIT licence)
+- fonts/ (Hind Siliguri, SIL Open Font Licence 1.1)
+- town coordinates from GeoNames (CC BY 4.0)
+Those keep their own licences.

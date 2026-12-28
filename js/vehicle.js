@@ -1,3 +1,4 @@
+// Bangladesh Road Transport Simulator. Created by Abrar. © 2026 Abrar. All rights reserved.
 // Player vehicle dynamics: single-track tyre model with load transfer, engine, gearbox, air brakes, suspension.
 // yaw 0 faces north (-z) and grows clockwise. vx forward, vy to the right, r clockwise.
 import {clamp,lerp,approach,smooth} from './util.js';

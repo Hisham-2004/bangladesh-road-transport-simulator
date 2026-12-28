@@ -1,3 +1,4 @@
+// Bangladesh Road Transport Simulator. Created by Abrar. © 2026 Abrar. All rights reserved.
 // Lane-following traffic on the road graph, plus roadside pedestrians. No rendering code.
 import {clamp,lerp,approach,smooth,angDiff,rng} from './util.js';
 // v: cruise share of the limit, slow: uses the shoulder, w: spawn weight by road class

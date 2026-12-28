@@ -1,3 +1,4 @@
+// Bangladesh Road Transport Simulator. Created by Abrar. © 2026 Abrar. All rights reserved.
 // Shared physically based materials with small shader additions for wetness, fields, wind and night windows.
 import * as T from '../vendor/three.module.min.js';
 import * as X from './textures.js';

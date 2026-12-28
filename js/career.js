@@ -1,3 +1,4 @@
+// Bangladesh Road Transport Simulator. Created by Abrar. © 2026 Abrar. All rights reserved.
 // Career rules: save format, job board, missions, money. No rendering code.
 import {clamp,rng} from './util.js';
 export const SAVE_V=2,KEY='brts.save',KEY2='brts.save.bak';

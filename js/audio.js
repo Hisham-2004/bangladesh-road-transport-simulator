@@ -1,3 +1,4 @@
+// Bangladesh Road Transport Simulator. Created by Abrar. © 2026 Abrar. All rights reserved.
 // All sound is synthesised in the browser: engine, tyres, horn, air brakes, weather, birds, crickets, markets.
 import {clamp,lerp,smooth} from './util.js';
 export class Sound{

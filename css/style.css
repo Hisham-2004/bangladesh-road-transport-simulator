@@ -1,3 +1,4 @@
+/* Bangladesh Road Transport Simulator. Created by Abrar. © 2026 Abrar. All rights reserved. */
 @font-face{font-family:"Hind Siliguri";font-weight:400;font-display:swap;src:url(../fonts/hind-siliguri-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Hind Siliguri";font-weight:600;font-display:swap;src:url(../fonts/hind-siliguri-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:"Hind Siliguri";font-weight:700;font-display:swap;src:url(../fonts/hind-siliguri-latin-700-normal.woff2) format("woff2")}
@@ -22,7 +23,7 @@ button{cursor:pointer;border:0;background:none}
 #ui>.screen{position:absolute;inset:0;pointer-events:auto;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .screen.shade{background:#04160fd9}
 .home{display:flex;flex-direction:column;justify-content:center;gap:14px;min-height:100%;padding:18px clamp(16px,5vw,72px);width:min(520px,100%);background:linear-gradient(90deg,#031a11e6,#031a11a8 62%,transparent)}
-.home h1{margin:0;font-size:clamp(28px,4.6vw,46px);line-height:1.02;font-weight:700;text-wrap:balance}.home h1+p{margin:-4px 0 4px;font-weight:600;font-size:20px;color:#ffe9a6}
+.home .by{margin:-8px 0 2px;font-size:16px}.gantry .by{display:block;margin-top:6px;font-size:16px}.gantry .by b{display:inline;font-size:inherit}.home h1{margin:0;font-size:clamp(28px,4.6vw,46px);line-height:1.02;font-weight:700;text-wrap:balance}.home h1+p{margin:-4px 0 4px;font-weight:600;font-size:20px;color:#ffe9a6}
 .sign{display:grid;background:var(--green);border:3px solid var(--paint);border-radius:12px;outline:4px solid var(--green);overflow:hidden;margin:4px}
 .sign button{display:flex;align-items:center;gap:12px;min-height:46px;padding:6px 16px;font-size:18px;font-weight:600;text-align:left;border-top:2px solid #ffffff2e}.sign button:first-child{border-top:0}
 .sign button:hover,.sign button:focus-visible{background:var(--paint);color:var(--green)}.sign button span{margin-left:auto;font-size:15px;font-weight:400;opacity:.86;text-align:right}.sign button.go{background:var(--sun);color:#1c1700}

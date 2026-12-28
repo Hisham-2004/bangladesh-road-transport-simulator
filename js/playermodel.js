@@ -1,3 +1,4 @@
+// Bangladesh Road Transport Simulator. Created by Abrar. © 2026 Abrar. All rights reserved.
 // Detailed player vehicles: bodies cut from outlines with real window openings, a working cabin, lights, doors and wipers.
 import * as T from '../vendor/three.module.min.js';
 import {cv,tex} from './textures.js';import {Shape} from './actors.js';import {clamp,lerp,rng} from './util.js';
