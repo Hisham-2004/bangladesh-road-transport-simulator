@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Bangladesh Road Transport Simulator</title>
+<meta name="claude:search" content="A 3D driving game in the browser: drive an intercity coach, a local minibus or a painted cargo truck between Dhaka and southern Bangladesh. Free drive, career with passenger and cargo jobs, timed challenges, a garage, a map with route guidance, traffic, rain, fog and night. Works with touch, keyboard or a game controller. Also called BRTS, a bus simulator or truck simulator.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="view" aria-label="Driving view"></canvas>
+<div id="boot"><div class="gantry"><b>Bangladesh Road Transport Simulator</b><i lang="bn">বাংলাদেশ সড়ক পরিবহন সিমুলেটর</i></div><div class="bar"><span id="bootbar"></span></div><p id="bootmsg">Loading the road network</p></div>
+<div id="hud" hidden></div>
+<div id="touch" hidden></div>
+<div id="ui"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<pre id="debug" hidden></pre>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

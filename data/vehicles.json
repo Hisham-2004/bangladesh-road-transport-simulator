@@ -1,0 +1,25 @@
+{
+"note":"Dimensions and powertrain figures are typical of the vehicle class, chosen for play. They are not measurements of any specific real vehicle.",
+"torque":[[500,0.55],[800,0.80],[1100,0.97],[1400,1.0],[1700,0.97],[2000,0.89],[2300,0.76],[2600,0.50],[2900,0.0]],
+"vehicles":{
+ "minibus":{"name":"Shohor Link Local","bn":"শহর লিংক","kind":"bus","model":"minibus","price":0,"rep":0,"seats":28,
+  "len":8.4,"wid":2.3,"high":2.95,"wb":4.2,"rear":2.35,"track":1.9,"cg":1.15,"mass":6200,"load":1900,"rw":0.44,
+  "tq":420,"gears":[6.9,4.1,2.5,1.6,1.0],"rev":6.6,"final":5.1,"brake":6.6,"steer":44,"cda":5.2,"top":88,"tank":100,"cons":0.0195,"mu":0.74,"spring":1.35,"damp":0.32,"toll":1400,
+  "colors":["#c8261c","#f2c230","#1d6b3c"]},
+ "coach":{"name":"Nodi Line Intercity","bn":"নদী লাইন","kind":"bus","model":"coach","price":450000,"rep":10,"seats":40,
+  "len":11.8,"wid":2.5,"high":3.45,"wb":6.0,"rear":3.2,"track":2.05,"cg":1.3,"mass":12200,"load":3100,"rw":0.5,
+  "tq":920,"gears":[6.7,3.8,2.3,1.45,1.0,0.75],"rev":6.3,"final":4.3,"brake":6.4,"steer":46,"cda":5.9,"top":100,"tank":300,"cons":0.0172,"mu":0.75,"spring":1.15,"damp":0.30,"toll":2000,
+  "colors":["#0f7a5a","#f4f4ee","#e8b21e"]},
+ "truck":{"name":"Mayer Doa Rigid Truck","bn":"মায়ের দোয়া","kind":"truck","model":"truck","price":380000,"rep":5,"seats":0,
+  "len":8.9,"wid":2.45,"high":3.0,"wb":4.9,"rear":2.4,"track":2.0,"cg":1.35,"mass":7600,"load":12000,"rw":0.5,
+  "tq":760,"gears":[7.6,4.6,2.8,1.8,1.25,1.0],"rev":7.2,"final":5.3,"brake":6.0,"steer":42,"cda":6.6,"top":82,"tank":220,"cons":0.0178,"mu":0.72,"spring":1.5,"damp":0.28,"toll":2100,
+  "colors":["#e0a010","#1f58b0","#b82020"]},
+ "coachac":{"name":"Nodi Line Express AC","bn":"নদী এক্সপ্রেস","kind":"bus","model":"coach","price":1250000,"rep":35,"seats":32,
+  "len":11.8,"wid":2.5,"high":3.55,"wb":6.0,"rear":3.2,"track":2.05,"cg":1.25,"mass":13600,"load":2500,"rw":0.5,
+  "tq":1350,"gears":[6.7,3.8,2.3,1.45,1.0,0.75],"rev":6.3,"final":4.1,"brake":7.0,"steer":46,"cda":5.4,"top":105,"tank":380,"cons":0.0168,"mu":0.78,"spring":0.95,"damp":0.36,"toll":2400,
+  "colors":["#1b2f6b","#eceef2","#d8433a"]},
+ "truckhd":{"name":"Mayer Doa Heavy Duty","bn":"মায়ের দোয়া হেভি","kind":"truck","model":"truck","price":900000,"rep":28,"seats":0,
+  "len":8.9,"wid":2.45,"high":3.0,"wb":4.9,"rear":2.4,"track":2.0,"cg":1.35,"mass":8600,"load":16000,"rw":0.5,
+  "tq":1150,"gears":[7.6,4.6,2.8,1.8,1.25,1.0],"rev":7.2,"final":5.1,"brake":6.6,"steer":42,"cda":6.6,"top":85,"tank":300,"cons":0.0172,"mu":0.74,"spring":1.6,"damp":0.3,"toll":2800,
+  "colors":["#157a6e","#e9c62b","#c0392b"]}
+}}
