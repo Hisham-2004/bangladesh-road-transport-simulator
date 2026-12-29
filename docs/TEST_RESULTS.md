@@ -1,5 +1,29 @@
 # Test results
 
+## Version 0.3.0, 29 December 2026
+138 checks passed, 0 failed: network 25, vehicle 19, career 22, traffic 17, browser 55. Chromium with software drawing. No real phone was used.
+
+Automatic driver, final roads. "Limit" is the job's time.
+
+| Drive | Minutes, limit | Contacts |
+|---|---|---|
+| Dhaka to Mawa, minibus | 6.4, 6.9 | 1 |
+| Bhanga to Khulna, truck | 22.6, 26.9 | 1 |
+| Gaurnadi to Tungipara, minibus | 15.2, 19.3 | 3 |
+| Faridpur to Gopalganj, minibus | 18.8, 20.5 | 0 |
+| Faridpur to Bhatiapara, minibus | 13.5, 14.4 | 2 |
+| Gaurnadi to Patuakhali, coach | 17.9, 17.6 (late) | 1 |
+| Shariatpur to Bhanga, minibus, rain | 12.5, 12.5 | 1 |
+| Kotalipara to Gopalganj, truck | 5.6, 8.3 | 0 |
+| Padma challenge | 470 s, bronze | 0 |
+| Night challenge | 136 s, silver | 0 |
+| Village lanes challenge | 898 s, bronze | 1 |
+| Heavy load challenge | 656 s, bronze | 1 |
+
+All rows except Gaurnadi to Patuakhali, Shariatpur to Bhanga, Kotalipara to Gopalganj and Padma were driven just before the last two traffic fixes.
+
+Khulna's traffic check is close to its limit (11.7 of 12 vehicles queued too long), much as in 0.2.0.
+
 ## Version 0.2.0, 28 December 2026
 Node 22 and Chromium with software drawing. 130 checks passed, 0 failed.
 

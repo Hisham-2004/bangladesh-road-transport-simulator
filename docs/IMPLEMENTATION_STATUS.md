@@ -1,6 +1,6 @@
 # Implementation status
 
-Version 0.2.0, 28 December 2026. "Verified" means a test or a look at the running game in this container's Chromium. Nothing has been verified on a real phone or a real graphics card by the builder.
+Version 0.3.0, 29 December 2026 (real road shapes added: 71.6 of 80.1 km, verified by the road checks and test drives). "Verified" means a test or a look at the running game in this container's Chromium. Nothing has been verified on a real phone or a real graphics card by the builder.
 
 ## 1. Implemented and verified
 | Feature | Evidence |

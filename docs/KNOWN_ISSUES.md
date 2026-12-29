@@ -5,7 +5,7 @@
 3. Long queues can form behind slow vehicles on narrow village roads.
 4. Traffic sometimes does not give way when you pull out of a terminal. Wait for a gap.
 5. Traffic that has been stuck for a long time is removed when it is far from the player.
-6. Road shapes between towns are approximate, and distances are one eighth of the real ones. The OpenStreetMap servers were allowed on 28 December 2026, but every connection was reset (last try 14:11 UTC). Automatic retries have stopped. A map extract uploaded by hand would work instead.
+6. Road shapes come from OpenStreetMap since 0.3.0, at one eighth of real distances. Kotalipara to Tungipara has no match in the export and stays approximate. Bends are eased for full-size vehicles; the largest shift is about 510 m in the real world (64 m in the game), at a road end near Bhatiapara. Flyovers and interchanges such as Bhanga are flat junctions. Rivers are hand-drawn between the real bridge positions, and small bridges are left out.
 7. Menus are only in English.
 8. Truck slogans and some coach lettering are hard to read where they cross stripes.
 9. Progress is kept in one browser on one device. Use Settings, Save to copy it elsewhere.

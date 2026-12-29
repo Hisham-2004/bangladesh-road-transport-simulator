@@ -14,3 +14,4 @@
 | 2026-12-28 | Automatic full screen on touch devices only | On a computer it would take over the screen at the first click. A button is in Settings, Display |
 | 2026-12-28 | Reflection camera draws one face at a time | Six at once would cause a hitch |
 | 2026-12-28 | Height, roughness and metal packed in one texture | A third of the memory |
+- 29 December 2026: road data is kept in its own file, data/roads.json, so that the ODbL covers only that file. City streets of Dhaka and Khulna stay stylised, because real blocks at 1:8 are too small for a bus.

@@ -5,4 +5,7 @@ This notice covers the game's own code, art, sound and text. It does not cover:
 - vendor/ (three.js, MIT licence)
 - fonts/ (Hind Siliguri, SIL Open Font Licence 1.1)
 - town coordinates from GeoNames (CC BY 4.0)
+- data/roads.json: road shapes made from OpenStreetMap, © OpenStreetMap contributors,
+  Open Database Licence (ODbL) 1.0, https://www.openstreetmap.org/copyright
+  Anyone may use that one file under the ODbL.
 Those keep their own licences.

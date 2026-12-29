@@ -7,12 +7,13 @@ export const STEP=6, FIELD=-1.8, WATER=-2.7, CELL=64;
 const key=(cx,cz)=>(cx+2048)*4096+(cz+2048);
 
 export class Network{
+ // data.roads (data/roads.json) carries junction positions and road shapes taken from OpenStreetMap; without it the hand-placed values are used
  constructor(data){
   this.data=data;this.classes=data.classes;const P=data.projection,R=Math.PI/180;
   this.project=(lat,lon)=>[(lon-P.lon0)*Math.cos(P.lat0*R)*111320/P.scale,-(lat-P.lat0)*110750/P.scale];
   this.nodes={};this.edges=[];this.hash=new Map();this.towns=[];this.sites=[];this.canals=[];
   for(const[id,n]of Object.entries(data.nodes)){let p;
-   if(n.at){const b=this.nodes[n.at];p=[b.x+n.off[0],b.z+n.off[1]]}else p=this.project(n.lat,n.lon);
+   const real=data.roads?.nodes[id];if(real)p=this.project(...real);else if(n.at){const b=this.nodes[n.at];p=[b.x+n.off[0],b.z+n.off[1]]}else p=this.project(n.lat,n.lon);
    this.nodes[id]={id,x:p[0],z:p[1],name:n.name,bn:n.bn,ends:[]}}
   this.rivers=data.rivers.map(r=>{const q=r.pts.map(p=>this.project(...p));return{...r,pts:spline(q,40)}});
   for(const r of this.rivers){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const p of r.pts){a=Math.min(a,p[0]);b=Math.min(b,p[1]);c=Math.max(c,p[0]);d=Math.max(d,p[1])}const m=r.w/2+60;r.box=[a-m,b-m,c+m,d+m]}
@@ -27,13 +28,15 @@ export class Network{
  }
  #edge(e,i){
   const A=this.nodes[e.a],B=this.nodes[e.b],c=this.classes[e.cls];
+  const real=this.data.roads?.edges[e.a+'-'+e.b];
   let pts=[[A.x,A.z],...(e.via||[]).map(p=>this.project(...p)),[B.x,B.z]];
+  if(real){pts=[];for(let k=0;k<real.length;k+=2)pts.push(this.project(real[k],real[k+1]));pts[0]=[A.x,A.z];pts[pts.length-1]=[B.x,B.z]}
   // give long straights a gentle, deterministic wander, as delta roads have
   const amp={exp:.012,hwy:.045,dist:.07,rural:.10,city:0,town:0}[e.cls];
-  if(amp){const q=[pts[0]];for(let k=0;k<pts.length-1;k++){const[ax,az]=pts[k],[bx,bz]=pts[k+1],L=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.round(L/330));
+  if(amp&&!real){const q=[pts[0]];for(let k=0;k<pts.length-1;k++){const[ax,az]=pts[k],[bx,bz]=pts[k+1],L=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.round(L/330));
     for(let j=1;j<=n;j++){const t=j/n,w=j===n?0:(hash2(i*31+k,j,7)-.5)*2*amp*Math.min(L,900)*.5;q.push([lerp(ax,bx,t)-(bz-az)/L*w,lerp(az,bz,t)+(bx-ax)/L*w])}}pts=q}
   const line=resample(spline(pts,8),STEP),n=line.length;
-  const E={i,id:e.a+'-'+e.b,a:e.a,b:e.b,cls:e.cls,c,road:e.road,name:e.name,n,x:new Float64Array(n),z:new Float64Array(n),h:new Float32Array(n),tx:new Float32Array(n),tz:new Float32Array(n),bridge:new Uint8Array(n),gap:new Uint8Array(n),bumps:[],holes:[],stops:[],trim:[0,0]};
+  const E={i,id:e.a+'-'+e.b,a:e.a,b:e.b,cls:e.cls,c,road:e.road,name:e.name,real:!!real,n,x:new Float64Array(n),z:new Float64Array(n),h:new Float32Array(n),tx:new Float32Array(n),tz:new Float32Array(n),bridge:new Uint8Array(n),gap:new Uint8Array(n),bumps:[],holes:[],stops:[],trim:[0,0]};
   E.half=c.median/2+c.n*c.lane+c.shoulder;E.walk=c.sidewalk||0;
   line.forEach((p,k)=>{E.x[k]=p[0];E.z[k]=p[1]});
   E.step=Math.hypot(E.x[1]-E.x[0],E.z[1]-E.z[0]);E.len=E.step*(n-1);

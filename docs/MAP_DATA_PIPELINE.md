@@ -16,3 +16,10 @@ This is not a navigation aid.
 3. Simplify to about 100 m, keep the present node ids, replace each edge's shape points.
 4. Run `node tests/network.mjs`.
 5. Add "Map data from OpenStreetMap" with a link to https://www.openstreetmap.org/copyright in Credits. The data is under ODbL, so the derived road file must stay under ODbL.
+
+## Real road shapes, since 0.3.0
+`tools/osm/` holds the scripts. Input: an Overpass export (GeoJSON) of motorway, trunk, primary and secondary roads.
+1. `g.py` builds a graph from shared points and finds the cheapest route, preferring the wanted road number.
+2. `cfg.py` lists the wanted junction positions and the road number for each game road.
+3. `fit.py` projects each route at 1:8, eases bends until a bus can take them (62 m on highways, 55 m on district roads, 42 m on rural roads), and writes `data/roads.json`.
+The export itself is not shipped. Roads without an entry use the points in `world.json`. Raise `MAP_V` in `career.js` whenever road positions change.

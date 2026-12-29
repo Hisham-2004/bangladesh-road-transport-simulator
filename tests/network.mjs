@@ -1,6 +1,6 @@
 // Validates the road graph: connectivity, crossings, grades, sites. Run: node tests/network.mjs
-import fs from 'fs';import {Network} from '../js/network.js';
-const t0=performance.now();const w=new Network(JSON.parse(fs.readFileSync(new URL('../data/world.json',import.meta.url))));
+import fs from 'fs';const J=f=>JSON.parse(fs.readFileSync(new URL('../data/'+f,import.meta.url)));const world=()=>({...J('world.json'),roads:J('roads.json')});import {Network} from '../js/network.js';
+const t0=performance.now();const w=new Network(world());
 let bad=0;const ok=(c,m)=>{if(!c)bad++;console.log((c?'PASS ':'FAIL ')+m)};
 const seen=new Set(['D0']),q=['D0'];while(q.length){const n=w.nodes[q.pop()];for(const{e}of n.ends)for(const o of[e.a,e.b])if(!seen.has(o)){seen.add(o);q.push(o)}}
 ok(seen.size===Object.keys(w.nodes).length,`all ${seen.size} nodes connected`);
@@ -16,4 +16,8 @@ ok(xs===0,'no road overlaps outside junctions: '+xs);
 let wet=0;for(const E of w.edges)for(let k=0;k<E.n;k++){const t=w.terrain(E.x[k],E.z[k]);if(t<-2.7&&!E.bridge[k]){wet++;if(wet<9)console.log('  unbridged water',E.id,k*E.step|0)}if(t>E.h[k]-.05){wet++;if(wet<9)console.log('  terrain above road',E.id,k*E.step|0,t)}}
 ok(wet===0,'every water crossing is bridged, terrain below road: '+wet);
 for(const S of w.sites){const b=w.terrain(S.cx,S.cz);if(b<-.5||b>0)ok(false,'site ground '+S.id+' '+b)}
+// roads made from OpenStreetMap: which edges have a real shape, and is every via point still close to the driven line?
+{const R=w.data.roads,real=w.edges.filter(e=>e.real),km=a=>a.reduce((t,e)=>t+e.len,0)/1000,out=w.edges.filter(e=>!e.real&&!['city','town'].includes(e.cls));console.log(`INFO real shapes: ${real.length} of ${w.edges.length} roads, ${km(real).toFixed(1)} of ${km(w.edges).toFixed(1)} km; approximate outside towns: ${out.map(e=>e.id)}`);
+ ok(Object.keys(R.edges).every(k=>w.edges.some(e=>e.id===k))&&Object.keys(R.nodes).every(k=>w.nodes[k]),'every real road and junction is used');
+ let m=0,at='';for(const E of real){const v=R.edges[E.id];for(let k=2;k<v.length-2;k+=2){const[x,z]=w.project(v[k],v[k+1]);let d=1e9;for(let j=0;j<E.n;j++)d=Math.min(d,Math.hypot(E.x[j]-x,E.z[j]-z));if(d>m){m=d;at=E.id}}}ok(m<4,`driven line passes within ${m.toFixed(1)} m of every map point (${at})`)}
 console.log(bad?bad+' FAILED':'ALL PASSED');process.exit(bad?1:0);

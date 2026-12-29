@@ -1,6 +1,7 @@
 // Bangladesh Road Transport Simulator. Created by Abrar. © 2026 Abrar. All rights reserved.
 // Career rules: save format, job board, missions, money. No rendering code.
 import {clamp,rng} from './util.js';
+export const MAP_V=2; // raised when road positions change, so that an old saved position is not used on a new map
 export const SAVE_V=2,KEY='brts.save',KEY2='brts.save.bak';
 export const FUEL_PRICE=102, FARE=22, TONKM=64; // taka per litre, per passenger-km, per tonne-km (in-game km; the map is 1:8)
 const TOKENS=['engine','brakes','tyres','body'];

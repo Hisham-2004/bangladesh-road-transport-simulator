@@ -1,6 +1,6 @@
 // Bangladesh Road Transport Simulator. Created by Abrar. © 2026 Abrar. All rights reserved.
 // Lane-following traffic on the road graph, plus roadside pedestrians. No rendering code.
-import {clamp,lerp,approach,smooth,angDiff,rng} from './util.js';
+import {clamp,lerp,approach,smooth,angDiff,rng,segDist} from './util.js';
 // v: cruise share of the limit, slow: uses the shoulder, w: spawn weight by road class
 export const TYPES={
  car:{len:4.3,wid:1.75,high:1.5,m:1300,v:1,a:2.2,w:{exp:5,hwy:2.4,dist:1.2,rural:.4,city:5,town:1.6}},
@@ -22,7 +22,9 @@ export class Traffic{
  clear(){this.cars.length=0;this.peds.length=0;for(const N of Object.values(this.w.nodes))N.occ=null}
  // signals: one approach is green at a time
  light(N,E){if(!N.ph)return'none';const i=N.ends.findIndex(q=>q.e===E);return i!==N.ph.i?'red':N.ph.g?'green':'amber'}
- #signals(dt){for(const N of Object.values(this.w.nodes)){if(!N.ph)continue;N.ph.t+=dt;if(N.ph.g&&N.ph.t>11){N.ph.g=false;N.ph.t=0}else if(!N.ph.g&&N.ph.t>3){N.ph.g=true;N.ph.t=0;N.ph.i=(N.ph.i+1)%N.ends.length}}}
+ #signals(dt,pl){for(const N of Object.values(this.w.nodes)){if(!N.ph)continue;N.ph.t+=dt;if(N.ph.g&&N.ph.t>11){N.ph.g=false;N.ph.t=0}else if(!N.ph.g&&N.ph.t>3){N.ph.g=true;N.ph.t=0;
+   // green goes to the next approach where somebody is waiting
+   const n=N.ends.length,busy=q=>{const at=(s,E)=>E===q.e&&(q.dir>0?s:E.len-s)<q.e.trim[q.dir>0?0:1]+60;return this.cars.some(c=>c.mode==='road'&&c.dir===-q.dir&&at(c.s,c.e))||pl?.q&&at(pl.q.s,pl.q.e)};let k=1;while(k<n&&!busy(N.ends[(N.ph.i+k)%n]))k++;N.ph.i=(N.ph.i+(k<n?k:1))%n}}}
  #pick(cls){let s=0;for(const k in TYPES)s+=TYPES[k].w[cls];let r=this.rand()*s;for(const k in TYPES){r-=TYPES[k].w[cls];if(r<=0)return k}return'car'}
  spawn(px,pz,first){ // choose a road sample inside the ring around the player
   const a=this.rand()*Math.PI*2,r=first?30+this.rand()*this.R*.9:this.R*(.62+this.rand()*.34),x=px+Math.cos(a)*r,z=pz+Math.sin(a)*r;const q=this.w.nearest(x,z);if(!q)return false;const E=q.e,s=q.s;
@@ -43,31 +45,42 @@ export class Traffic{
   else if(c.mode==='turn'){const t=clamp(c.u/c.L,0,1),u=1-t,[A,B,C,D]=c.bz;const X=(a,b,cc,d)=>u*u*u*a+3*u*u*t*b+3*u*t*t*cc+t*t*t*d,Y=(a,b,cc,d)=>3*u*u*(b-a)+6*u*t*(cc-b)+3*t*t*(d-cc);c.x=X(A[0],B[0],C[0],D[0]);c.z=X(A[1],B[1],C[1],D[1]);const dx=Y(A[0],B[0],C[0],D[0]),dz=Y(A[1],B[1],C[1],D[1]);c.yaw=Math.atan2(dx,-dz);c.y=0;c.pitch=0}}
  #node(c){return this.w.nodes[c.dir>0?c.e.b:c.e.a]}
  #left(c){return c.dir>0?c.e.len-c.e.trim[1]-c.s:c.s-c.e.trim[0]}
- #plan(c){const N=this.#node(c);let o=N.ends.filter(q=>q.e!==c.e&&c.T.w[q.e.cls]>0);if(!o.length)o=N.ends.filter(q=>q.e!==c.e);let s=0;const wt=q=>({exp:3,hwy:3,dist:1.2,rural:.6,city:2,town:1}[q.e.cls]);for(const q of o)s+=wt(q);let r=this.rand()*s;for(const q of o){r-=wt(q);if(r<=0){c.next=q;break}}c.next=c.next||o[0];
+ #plan(c){c.pz=null;const N=this.#node(c);let o=N.ends.filter(q=>q.e!==c.e&&c.T.w[q.e.cls]>0);
+  // rickshaws, vans and cycles may not go on to the expressway: where nothing else is left they turn back
+  if(!o.length)o=N.ends.filter(q=>q.e===c.e&&q.dir===-c.dir);let s=0;const wt=q=>({exp:3,hwy:3,dist:1.2,rural:.6,city:2,town:1}[q.e.cls]);for(const q of o)s+=wt(q);let r=this.rand()*s;for(const q of o){r-=wt(q);if(r<=0){c.next=q;break}}c.next=c.next||o[0];
   const n=c.next.e,T=c.T;c.nlane=T.slow?(n.c.shoulder>=.6&&n.cls!=='exp'?n.c.n:n.c.n-1):Math.min(c.lane>=c.e.c.n?n.c.n-1:c.lane,n.c.n-1);
   const h1=Math.atan2(N.x-this.w.at(c.e,c.dir>0?c.e.len-40:40).x,-(N.z-this._at(c.e,c.dir>0?c.e.len-40:40).z)),p=this._at(n,c.next.dir>0?40:n.len-40);const d=angDiff(Math.atan2(p.x-N.x,-(p.z-N.z)),h1);c.turn=N.ends.length>2?(d>.5?1:d<-.5?-1:0):0}
  _at(E,s){return this.w.at(E,s,0,{})}
- #enter(c,N){const q=c.next,A=this.w.at(c.e,c.dir>0?c.e.len-c.e.trim[1]:c.e.trim[0],c.lat,{}),n=q.e,s2=q.dir>0?n.trim[0]:n.len-n.trim[1],lat2=this.w.laneLat(n,q.dir,c.nlane),D=this.w.at(n,s2,lat2,{});const d=Math.hypot(D.x-A.x,D.z-A.z)*.42;
-  c.bz=[[A.x,A.z],[A.x+A.tx*c.dir*d,A.z+A.tz*c.dir*d],[D.x-D.tx*q.dir*d,D.z-D.tz*q.dir*d],[D.x,D.z]];let L=0,px=A.x,pz=A.z;for(let i=1;i<=12;i++){const t=i/12,u=1-t,f=k=>u*u*u*c.bz[0][k]+3*u*u*t*c.bz[1][k]+3*u*t*t*c.bz[2][k]+t*t*t*c.bz[3][k];L+=Math.hypot(f(0)-px,f(1)-pz);px=f(0);pz=f(1)}
+ // the curve this vehicle will follow through the junction
+ #curve(c){const q=c.next,A=this.w.at(c.e,c.dir>0?c.e.len-c.e.trim[1]:c.e.trim[0],c.lat,{}),n=q.e,s2=q.dir>0?n.trim[0]:n.len-n.trim[1],lat2=this.w.laneLat(n,q.dir,c.nlane),D=this.w.at(n,s2,lat2,{});const d=Math.max(Math.hypot(D.x-A.x,D.z-A.z)*.42,n===c.e?6:0);
+  return{bz:[[A.x,A.z],[A.x+A.tx*c.dir*d,A.z+A.tz*c.dir*d],[D.x-D.tx*q.dir*d,D.z-D.tz*q.dir*d],[D.x,D.z]],A,lat2}}
+ // do two curves come close enough for the vehicles to touch? Only the part the other vehicle has still to drive counts.
+ #cross(c,o){const P=(z,t)=>{const u=1-t,a=u*u*u,b=3*u*u*t,d=3*u*t*t,e=t*t*t;return[a*z[0][0]+b*z[1][0]+d*z[2][0]+e*z[3][0],a*z[0][1]+b*z[1][1]+d*z[2][1]+e*z[3][1]]};const z=c.pz,w=((c.T.wid+o.T.wid)/2+.9)**2,t0=clamp((o.u-o.T.len*.6)/o.L,0,1);const A=[];for(let i=0;i<=10;i++)A.push(P(z,i/10));
+  for(let j=0;j<=10;j++){const q=P(o.bz,t0+(1-t0)*j/10);for(let i=0;i<10;i++)if(segDist(q[0],q[1],A[i][0],A[i][1],A[i+1][0],A[i+1][1]).d**2<w)return true}return false}
+ #enter(c,N){const q=c.next,{bz,A,lat2}=this.#curve(c);c.bz=bz;c.pz=null;let L=0,px=A.x,pz=A.z;for(let i=1;i<=12;i++){const t=i/12,u=1-t,f=k=>u*u*u*c.bz[0][k]+3*u*u*t*c.bz[1][k]+3*u*t*t*c.bz[2][k]+t*t*t*c.bz[3][k];L+=Math.hypot(f(0)-px,f(1)-pz);px=f(0);pz=f(1)}
   c.L=Math.max(L,1);c.u=0;c.mode='turn';c.node=N;c.from=c.e;c.lat2=lat2;c.latV=0}
  // may this vehicle enter the junction now?
- #clearTo(c,N,pl){if(N.ends.length===2){return !this.cars.some(o=>o.mode==='turn'&&o.node===N&&o.from===c.e&&o.lane!==c.lane&&o.nlane===c.nlane)}if(N.ph&&this.light(N,c.e)!=='green')return false;
+ #clearTo(c,N,pl){if(N.ends.length===2){return !this.cars.some(o=>o.mode==='turn'&&o.node===N&&o.from===c.e&&o.lane!==c.lane&&o.nlane===c.nlane)}c.full=false;
+  // at signals only the kerb lane may turn left on red, giving way to everyone else
+  if(N.ph&&this.light(N,c.e)!=='green'&&!(c.turn<0&&c.lane>=c.e.c.n-1))return false;
   const n=c.next;let ahead=0;
   for(const o of this.cars){if(o===c)continue;
-   if(o.mode==='turn'&&o.node===N){if(o.from!==c.e)return false;
+   if(o.mode==='turn'&&o.node===N){if(o.from!==c.e){c.pz=c.pz||this.#curve(c).bz;if(this.#cross(c,o))return false;continue}
      const same=o.next.e===n.e&&o.nlane===c.nlane;if(same)ahead+=o.T.len+3;
-     if(o.lane!==c.lane&&(same||(c.lane<o.lane?c.turn<o.turn:o.turn<c.turn)))return false}
+     if(o.lane===c.lane?o.u<(o.T.len+c.T.len)/2+1:same||(c.pz=c.pz||this.#curve(c).bz,this.#cross(c,o)))return false}
    else if(o.mode==='road'&&(o.e===n.e&&o.dir===n.dir)){const d=o.dir>0?o.s-o.e.trim[0]:o.e.len-o.e.trim[1]-o.s;
      if(d<o.T.len/2+.5&&o.from&&o.from!==c.e)return false;
      // leave room to clear the junction on the far side
-     if(o.lane===c.nlane&&d<o.T.len/2+c.T.len+3+ahead+(o.v<2?0:-6))return false}
+     if(o.lane===c.nlane&&d<o.T.len/2+c.T.len+3+ahead+(o.v<2?0:-6)){c.full=true;return false}}
    else if(o.mode==='road'&&o.from&&o.from!==c.e&&N.ends.some(q=>q.e===o.e&&q.dir===o.dir)){const d=o.dir>0?o.s-o.e.trim[0]:o.e.len-o.e.trim[1]-o.s;if(d<o.T.len/2+.5)return false}
    else if(o.mode==='hit'&&Math.hypot(o.x-N.x,o.z-N.z)<N.R&&c.wait<20)return false}
+  // nobody waits for ever: someone who has stood at the line much longer goes first, if the paths cross and their exit is free or is this one's exit too
+  if(!N.ph)for(const o of this.cars)if(o!==c&&o.mode==='road'&&o.wait>12&&o.wait>c.wait+6&&o.next&&(!o.full||o.wait>25&&o.next.e===n.e&&o.nlane===c.nlane)&&o.e!==c.e&&this.#node(o)===N&&this.#left(o)<o.T.len/2+4){c.pz=c.pz||this.#curve(c).bz;o.pz=o.pz||this.#curve(o).bz;o.bz=o.pz;o.L=o.L||30;o.u=0;if(this.#cross(c,o))return false}
   if(pl&&Math.hypot(pl.x-N.x,pl.z-N.z)<N.R+4&&c.wait<14)return false;
   if(!N.ph&&c.wait<8){ // give way to the bigger road
    const rk={exp:4,hwy:3,city:3,dist:2,town:1,rural:0};for(const o of this.cars)if(o.mode==='road'&&o.e!==c.e&&this.#node(o)===N&&rk[o.e.cls]>rk[c.e.cls]&&this.#left(o)<30&&o.v>2)return false}
   return true}
- step(dt,pl){this.t+=dt;this.#signals(dt);const cars=this.cars;
+ step(dt,pl){this.t+=dt;this.#signals(dt,pl);const cars=this.cars;
   for(let i=cars.length-1;i>=0;i--){const c=cars[i],d=pl?Math.hypot(c.x-pl.x,c.z-pl.z):0;if(d>this.R*1.15||(c.wait>45&&d>90)||(c.mode==='hit'&&(c.hitT>25&&d>60||c.hitT>45&&d>30))){if(c.wait>45)this.stats.stuck++;cars.splice(i,1)}}
   if(pl&&cars.length<this.max)for(let i=0;i<4&&cars.length<this.max;i++)this.spawn(pl.x,pl.z,false);
   // sort vehicles per lane
@@ -79,13 +92,13 @@ export class Traffic{
   for(const c of cars){
    if(c.mode==='hit'){c.hitT+=dt;const f=Math.exp(-dt*1.8);c.vx*=f;c.vz*=f;c.om*=f;c.x+=c.vx*dt;c.z+=c.vz*dt;c.yaw+=c.om*dt;const g=this.w.ground(c.x,c.z,this._g||(this._g={}));c.y=approach(c.y,Math.max(g.h,-2.4),dt*4);c.brake=1;
     if(c.hitT>7&&Math.hypot(c.vx,c.vz)<.3){const q=this.w.nearest(c.x,c.z);if(q&&q.e===c.e&&q.d<q.e.half+3&&q.s>q.e.trim[0]+5&&q.s<q.e.len-q.e.trim[1]-5&&!cars.some(o=>o!==c&&Math.hypot(o.x-c.x,o.z-c.z)<8)&&(!pl||Math.hypot(pl.x-c.x,pl.z-c.z)>11)){c.mode='road';c.s=q.s;c.lat=q.lat;c.v=0;c.wait=0}}continue}
-   if(c.mode==='turn'){let v=N2(c.L)*(c.turn?.72:1);v=Math.min(v,c.T.v*9+2);let gap=1e9,lv=0;for(const o of cars){if(o===c||o.mode==='hit'&&o.hitT>6)continue;const dx=o.x-c.x,dz=o.z-c.z,d=dx*Math.sin(c.yaw)-dz*Math.cos(c.yaw),l=Math.abs(dx*Math.cos(c.yaw)+dz*Math.sin(c.yaw));if(d>0&&d<16&&l<(c.T.wid+o.T.wid)/2+.2&&Math.abs(angDiff(o.yaw,c.yaw))<1.1){const g=d-(c.T.len+o.T.len)/2;if(g<gap){gap=g;lv=o.v}}}
+   if(c.mode==='turn'){let v=N2(c.L)*(c.turn?.72:1);v=Math.min(v,c.T.v*9+2);let gap=1e9,lv=0;for(const o of cars){if(o===c||o.mode==='hit'&&o.hitT>6)continue;const dx=o.x-c.x,dz=o.z-c.z,d=dx*Math.sin(c.yaw)-dz*Math.cos(c.yaw),l=Math.abs(dx*Math.cos(c.yaw)+dz*Math.sin(c.yaw));if(d>0&&d<16&&l<(c.T.wid+o.T.wid)/2+.2&&Math.abs(angDiff(o.yaw,c.yaw))<1.1&&!(o.mode==='turn'&&o.id>c.id&&dx*Math.sin(o.yaw)-dz*Math.cos(o.yaw)<0)){const g=d-(c.T.len+o.T.len)/2;if(g<gap){gap=g;lv=o.v}}}
     if(pl){const dx=pl.x-c.x,dz=pl.z-c.z,d=dx*Math.sin(c.yaw)-dz*Math.cos(c.yaw),l=Math.abs(dx*Math.cos(c.yaw)+dz*Math.sin(c.yaw));if(d>0&&d<18&&l<c.T.wid/2+3){gap=Math.min(gap,d-c.T.len/2-plen*.45);lv=0}}
     // queue behind whoever is ahead for the same exit lane
     for(const o of cars){if(o===c)continue;let g=1e9;if(o.mode==='road'&&o.e===c.next.e&&o.dir===c.next.dir&&o.lane===c.nlane)g=c.L-c.u+(o.dir>0?o.s-o.e.trim[0]:o.e.len-o.e.trim[1]-o.s);else if(o.mode==='turn'&&o.node===c.node&&o.next.e===c.next.e&&o.nlane===c.nlane&&(o.L-o.u<c.L-c.u))g=(c.L-c.u)-(o.L-o.u);if(g<60){g-=(o.T.len+c.T.len)/2;if(g<gap){gap=g;lv=o.v}}}
     this.#idm(c,v,gap,lv,dt);c.u+=c.v*dt;if(c.v<.2)c.wait+=dt;else c.wait=0;if(c.u>=c.L){const q=c.next;c.mode='road';c.e=q.e;c.dir=q.dir;c.lane=c.nlane;c.lat=c.lat2;c.s=q.dir>0?q.e.trim[0]+.1:q.e.len-q.e.trim[1]-.1;c.next=null;c.turn=0;c.ind=0;c.node=null}this.#pose(c);continue}
    // on the road
-   const E=c.e,arr=this.lanes.get(E.i*32+(c.dir>0?16:0)+c.lane);let gap=1e9,lv=0,lead=null;for(const o of arr){if(o===c||o.c===c)continue;const d=(o.s-c.s)*c.dir;if(d>0||(d===0&&o.id>c.id)){const g=d-(o.T.len+c.T.len)/2;if(g<gap){gap=g;lv=o.ghost?0:o.v;lead=o}}}
+   const E=c.e,arr=this.lanes.get(E.i*32+(c.dir>0?16:0)+c.lane)||[];let gap=1e9,lv=0,lead=null;for(const o of arr){if(o===c||o.c===c)continue;const d=(o.s-c.s)*c.dir;if(d>0||(d===0&&o.id>c.id)){const g=d-(o.T.len+c.T.len)/2;if(g<gap){gap=g;lv=o.ghost?0:o.v;lead=o}}}
    for(const o of cars)if(o.mode==='hit'&&Math.abs(o.x-c.x)<60&&Math.abs(o.z-c.z)<60){const p=this._po||(this._po={});const dx=o.x-c.x,dz=o.z-c.z,d=dx*Math.sin(c.yaw)-dz*Math.cos(c.yaw),l=Math.abs(dx*Math.cos(c.yaw)+dz*Math.sin(c.yaw));if(d>0&&l<2.4&&d-(o.T.len+c.T.len)/2<gap){gap=d-(o.T.len+c.T.len)/2;lv=0}}
    if(P&&P.e===E){const d=(P.s-c.s)*c.dir;if(d>0&&d<120){const w=c.T.wid/2+.35,near=c.lat>plo-w&&c.lat<phi+w;if(near){const g=d-(plen+c.T.len)/2;if(g<gap){gap=g;lv=Math.max(0,pv*c.dir);lead=pl}
       if(pv*c.dir<-1&&d<70)c.flash=.5}}}

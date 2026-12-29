@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.0, 29 December 2026
+Real road shapes from the OpenStreetMap export that Abrar supplied. Backup first: tag `v0.2.0`, branch `osm-roads-0.3`, copy in `bus-sim-backup-0.2.0`.
+
+| File | What changed |
+|---|---|
+| data/roads.json (new) | 28 junction positions and 33 road shapes made from OpenStreetMap, ODbL 1.0 |
+| data/world.json | Roads now meet where they really meet: Ghonapara, two Gopalganj bypass junctions, Faridpur by-road, Tekerhat, Barishal centre. Rivers moved to the real bridge positions. Two rivers added (Sugandha, Laukathi). All earlier place ids kept |
+| js/network.js | `constructor` and `#edge` use roads.json when it is present and fall back to the hand-placed values |
+| js/main.js | Loads roads.json. A position saved on the old map is not reused: the player starts from the last town |
+| js/career.js | `MAP_V`. The Padma challenge bronze limit went from 480 to 530 s in 0.2.0 and is unchanged here |
+| js/traffic.js | `#curve`, `#cross`, `#clearTo`, `#signals`, turning rule in `step`: vehicles whose paths do not cross use a junction together, the one waiting longest goes first, green goes to an approach where somebody waits, kerb lane may turn left on red, a deadlock between two turning vehicles is gone. Rickshaws, vans and cycles turn back instead of entering the expressway. Fixed a stop of the game that also existed in 0.2.0, when a lone slow vehicle stood on the verge |
+| js/ui.js, css/style.css | OpenStreetMap credit on the map and in Credits |
+| tests/ | New road checks, 13 traffic places with three seeds each, old-map save check |
+| COPYRIGHT.txt | roads.json is outside Abrar's copyright notice and under the ODbL |
+
 ## 0.2.0, 28 December 2026
 Landscape and realism upgrade. Nothing was removed; version 0.1.1 is kept as a full copy and as git tag `v0.1.1`.
 
