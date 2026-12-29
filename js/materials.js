@@ -1,7 +1,7 @@
 // Bangladesh Road Transport Simulator. Created by Abrar. © 2026 Abrar. All rights reserved.
 // Shared physically based materials with small shader additions for wetness, fields, wind and night windows.
 import * as T from '../vendor/three.module.min.js';
-import * as X from './textures.js';import {PH,PHOTO,surfaces,leafAtlas} from './photo.js';import {installGrade} from './post.js';
+import * as X from './textures.js';import {PH,PHOTO,surfaces,leafAtlas} from './photo.js';import {installGrade} from './post.js';import {fleetMat} from './fleet.js';import {PP,peopleTex,peopleMats} from './people.js';
 installGrade();
 export const U={uWet:{value:0},uNight:{value:0},uTime:{value:0},uWind:{value:.3},uS:{value:null}};
 const NOISE=`float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -51,10 +51,12 @@ export class Materials{
   // instanceColor multiplies every vertex by default; restrict it to painted panels
   const o=this.traffic.onBeforeCompile;this.traffic.onBeforeCompile=s=>{o(s);s.vertexShader=s.vertexShader.replace('#include <color_vertex>',`#if defined(USE_COLOR)\nvColor=vec3(1.);vColor*=color;\n#endif\n#ifdef USE_INSTANCING_COLOR\nvColor.rgb*=mix(vec3(1.),instanceColor.rgb,paint);\n#endif`)};
   this.person=patch(new T.MeshStandardMaterial({vertexColors:true,roughness:.9}),{vh:'attribute float limb,paint;attribute vec3 st;',v:`{float s=sin(st.x)*st.y;if(limb>.5&&limb<2.5){float a=(limb<1.5?s:-s)*.55;float y=transformed.y-.86;transformed.z+=sin(a)*-y*-1.;transformed.y+=(1.-cos(a))*-y*.5;}else if(limb>2.5){float a=(limb<3.5?-s:s)*.45;float y=transformed.y-1.36;transformed.z+=sin(a)*y;}transformed.y+=abs(cos(st.x))*st.y*.03;}`},'person');const o2=this.person.onBeforeCompile;this.person.onBeforeCompile=s=>{o2(s);s.vertexShader=s.vertexShader.replace('#include <color_vertex>',`vColor=color;\n#ifdef USE_INSTANCING_COLOR\nvColor.rgb*=mix(vec3(1.),instanceColor.rgb,paint);\n#endif`)};
+  this.fleet=t=>fleetMat(q,t,patch);
+  if(PP.ok){this.peopleT=peopleTex(q);const r=peopleMats(q,this.peopleT,patch);this.people=r.m;this.people.userData.uTime=U.uTime;this.peopleDepth=r.d}
  }
  // Three road surfaces: smooth highway asphalt, worn and patched local asphalt, and concrete bridge decks. Rain is the same shader for all.
  roadMat(cls,C,half,deck=false){const k=cls+(deck?'-deck':'');if(!this.road[k]){const worn=['rural','dist','town'].includes(cls)&&!deck,t=X.roadTex(cls,C,half,this.q.aniso,deck),n=deck?.35:worn?1.15:.6;const m=this.road[k]=patch(new T.MeshStandardMaterial({map:t.map,roughnessMap:t.surf,normalMap:this.asphaltN,normalScale:new T.Vector2(n,n),roughness:1,metalness:0}),this.photo?roadP(this.lite,deck?7:5):WETROAD,'road'+(this.photo?(deck?'-pd':'-pa')+(this.lite?'l':''):''));m.name='road '+(deck?'concrete deck':worn?'worn asphalt':'highway asphalt')}return this.road[k]}
  // the local reflection probe feeds the road only while it is wet; a dry road must never look like a mirror
  reflect(tex,k){const w=U.uWet.value>.3&&tex?tex:null;for(const m of[...Object.values(this.road),this.yard]){m.envMap=w;m.envMapIntensity=w?k:1}}
- dispose(){this.surf?.dispose();for(const m of[...Object.values(this.road),this.solid,this.ground,this.leaf,this.leafDepth,this.water,this.yard,this.traffic,this.person,this.glow]){for(const k of['map','normalMap','roughnessMap','bumpMap','emissiveMap'])m[k]?.dispose();m.dispose()}}
+ dispose(){this.surf?.dispose();this.people?.dispose();this.peopleDepth?.dispose();this.peopleT?.dispose();for(const m of[...Object.values(this.road),this.solid,this.ground,this.leaf,this.leafDepth,this.water,this.yard,this.traffic,this.person,this.glow]){for(const k of['map','normalMap','roughnessMap','bumpMap','emissiveMap'])m[k]?.dispose();m.dispose()}}
 }

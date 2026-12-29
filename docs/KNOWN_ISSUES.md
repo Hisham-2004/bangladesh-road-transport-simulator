@@ -17,6 +17,6 @@
 15. Light cones are cut sharply where they meet the ground. They fade along their length only.
 16. Reflections are taken from the middle of the vehicle, so mirrored objects are slightly out of place, and refresh in steps.
 17. There is a toll plaza but no police check post.
-18. 0.4.0 looks closer to a photograph but is not photorealistic. People, traffic vehicles, windows, balcony washing and shop goods are still simple shapes and drawings.
+18. 0.5.0 looks closer to a photograph but is not photorealistic. There are eight figures, so the same faces come back in other colours. Hands do not grip, clothes do not move in the wind, traffic windows are painted, and traffic wheels do not steer. At night street light brightens the road but hardly the vehicles on it. Windows, balcony washing and shop goods are still simple shapes and drawings.
 19. The clouds are one photograph for clear weather and one for overcast. They drift slowly and do not change shape.
 20. The balconies and sunshades of a block appear when it comes near (30 m on Medium, 110 m on High).

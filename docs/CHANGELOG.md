@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.5.0, 29 December 2026
+More realistic people and traffic, chosen by Abrar. Backup first: tag `v0.4.0`, branch `people-vehicles-0.5`, copy in `bus-sim-backup-0.4.0`.
+
+| File | What changed |
+|---|---|
+| assets/people/ (new, 1.4 MB) | Eight figures with three levels of detail, and their picture |
+| tools/people/ (new) | Makes those files from the CC0 MakeHuman data |
+| js/people.js (new) | Loads and draws the figures; walking, sitting, driving and pedalling in the vertex shader |
+| js/fleet.js (new) | Twelve traffic vehicles: smooth bodies, drawn panels, windows, lettering, rust and dust, turning wheels, seats |
+| js/actors.js | Places vehicles, riders and walkers; soft shade under them. Old box models removed, simple figures kept as fallback |
+| js/materials.js | Materials for both |
+| js/main.js | Loads the figures; clears the old colour pass when the quality changes |
+| tests/browser.mjs | New group `people` |
+
 ## 0.4.0, 29 December 2026
 More realistic pictures, at Abrar's request. Backup first: tag `v0.3.0`, branch `realism-0.4`, copy in `bus-sim-backup-0.3.0`.
 

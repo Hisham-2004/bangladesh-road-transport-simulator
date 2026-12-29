@@ -10,4 +10,6 @@ This notice covers the game's own code, art, sound and text. It does not cover:
   Anyone may use that one file under the ODbL.
 - assets/photo/: surfaces, leaves and clouds made from photographs by Poly Haven and ambientCG,
   released into the public domain under CC0 1.0. The list is in docs/ASSET_REGISTER.md.
+- assets/people/: people made from the MakeHuman data, released into the public domain under CC0 1.0.
+  Details are in docs/ASSET_REGISTER.md.
 Those keep their own licences.

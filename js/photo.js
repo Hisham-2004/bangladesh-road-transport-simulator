@@ -6,9 +6,9 @@ export const LAYERS=['grass','sprouts','verge','dirt','mud','asphalt','plaster',
 export const PH={ok:false,img:{}};
 const get=n=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(Error('picture '+n));i.src=`assets/photo/${n}.jpg`});
 export async function loadPhotos(){const N=[...LAYERS,...LAYERS.map(l=>l+'-h'),'walls','leaves','leaves-a','sky'];const r=await Promise.all(N.map(get));N.forEach((n,i)=>PH.img[n]=r[i]);PH.ok=true}
-const px=(img,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0,w,h);return g.getImageData(0,0,w,h).data};
+export const px=(img,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0,w,h);return g.getImageData(0,0,w,h).data};
 // colour from one picture, alpha from a grey one
-function join(d,a,out,o){for(let i=0;i<d.length;i+=4){out[o+i]=d[i];out[o+i+1]=d[i+1];out[o+i+2]=d[i+2];out[o+i+3]=a[i]}}
+export function join(d,a,out,o){for(let i=0;i<d.length;i+=4){out[o+i]=d[i];out[o+i+1]=d[i+1];out[o+i+2]=d[i+2];out[o+i+3]=a[i]}}
 // one array texture holds every surface; alpha is the height
 export function surfaces(q){const S=q.lite?512:1024,D=new Uint8Array(S*S*4*LAYERS.length);LAYERS.forEach((l,i)=>join(px(PH.img[l],S,S),px(PH.img[l+'-h'],S,S),D,i*S*S*4));const t=new T.DataArrayTexture(D,S,S,LAYERS.length);t.format=T.RGBAFormat;t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=q.aniso;t.needsUpdate=true;t.onUpdate=()=>{t.image.data=null;t.onUpdate=null};return t}
 export function leafAtlas(q){const w=q.lite?1024:2048,h=w*3/4,D=new Uint8Array(w*h*4);join(px(PH.img.leaves,w,h),px(PH.img['leaves-a'],w,h),D,0);const t=new T.DataTexture(D,w,h,T.RGBAFormat);t.colorSpace=T.SRGBColorSpace;t.flipY=false;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=q.lite?1:4;t.needsUpdate=true;return t}

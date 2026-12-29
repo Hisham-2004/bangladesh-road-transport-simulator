@@ -1,5 +1,7 @@
 # Implementation status
 
+Version 0.5.0, 29 December 2026: eight realistic figures, twelve rebuilt traffic vehicles with riders. Verified in Chromium with software drawing; needs a real device for frame rate.
+
 Version 0.4.0, 29 December 2026: photographic surfaces, leaves and clouds, contact shade, balconies, road dust. Verified in Chromium with software drawing; needs a real device for frame rate.
 
 Version 0.3.0, 29 December 2026 (real road shapes added: 71.6 of 80.1 km, verified by the road checks and test drives). "Verified" means a test or a look at the running game in this container's Chromium. Nothing has been verified on a real phone or a real graphics card by the builder.
@@ -52,7 +54,7 @@ Version 0.3.0, 29 December 2026 (real road shapes added: 71.6 of 80.1 km, verifi
 | Building instancing | Village huts and tea stalls are instances. Town buildings are one mesh for each cell |
 | Light cones | Fade along their length, with a sharp edge at the ground |
 | Toll and check zones | Toll plaza only |
-| Pedestrians and passengers | Simple figures. Passengers appear in seats and do not walk aboard |
+| Pedestrians and passengers | Eight textured figures that walk, sit and pedal. No facial movement. Passengers of the player's bus appear in seats and do not walk aboard |
 | Bangla language | Signs, towns and vehicles are bilingual. Menus are in English |
 | Damage | Affects engine and value. The body does not deform |
 

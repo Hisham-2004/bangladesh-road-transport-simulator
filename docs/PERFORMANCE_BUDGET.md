@@ -19,7 +19,21 @@ High triangles in Dhaka (743k) are above the Medium budget; High has no phone ta
 
 **Frame rate on a real phone or computer has not been measured.** No frame rate is claimed. The game lowers its drawing resolution by itself when frames are slow.
 Download: about 1.5 MB before compression.
-Since 0.4.0 about 6.2 MB, of which 4.7 MB are photographs.
+Since 0.4.0 about 6.2 MB, of which 4.7 MB are photographs. Since 0.5.0 about 7.7 MB, with 1.4 MB for people.
+
+## Version 0.5.0 against 0.4.0, same machine, one after the other
+| Scene | Low | Medium | High |
+|---|---|---|---|
+| Dhaka street, 0.4.0 | 300 calls, 221k tris, 196 ms | 559, 618k, 436 ms | 614, 986k, 616 ms |
+| Dhaka street, 0.5.0 | 307, 228k, 205 ms | 567, 642k, 418 ms | 633, 1044k, 691 ms |
+| Padma Bridge, 0.4.0 | 296, 68k, 179 ms | 538, 165k, 340 ms | 572, 238k, 571 ms |
+| Padma Bridge, 0.5.0 | 298, 75k, 213 ms | 547, 205k, 370 ms | 593, 316k, 587 ms |
+| Bhanga, 0.4.0 | 309, 96k, 159 ms | 573, 240k, 267 ms | 613, 320k, 461 ms |
+| Bhanga, 0.5.0 | 316, 105k, 153 ms | 595, 298k, 298 ms | 640, 400k, 525 ms |
+| Village road, 0.4.0 | 294, 73k, 164 ms | 544, 175k, 400 ms | 582, 258k, 603 ms |
+| Village road, 0.5.0 | 301, 83k, 174 ms | 556, 214k, 368 ms | 615, 350k, 581 ms |
+
+Times are software drawing and include noise of 10% or more. The difference is between about -8% and +19%. Low is slightly over its budget of 300 calls in some scenes, as it was in 0.4.0. Two more pictures are held in graphics memory: about 11 MB on Low, 45 MB on the others (calculated).
 
 ## Version 0.4.0 against 0.3.0, same machine, run side by side
 | Scene | Low | Medium | High |

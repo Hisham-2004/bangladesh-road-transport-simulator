@@ -1,5 +1,10 @@
 # Test results
 
+## Version 0.5.0, 29 December 2026
+147 checks passed, 0 failed: network 25, vehicle 19, career 22, traffic 17, browser 64 (6 new: figures, riders, vehicle types, light models on Low, no errors, and the game runs without the figure files). Chromium with software drawing. No real phone or graphics card was used. The 12 long test drives were not repeated, because roads, traffic behaviour and driving did not change.
+
+The check "High: glow, colour pass and a faster probe" failed now and then at first. After a quality change the marker of the old colour pass stayed set, so the check could look too early. The game now clears it; the check itself was not changed, and passed three times in a row.
+
 ## Version 0.4.0, 29 December 2026
 141 checks passed, 0 failed: network 25, vehicle 19, career 22, traffic 17, browser 58 (3 new: photographs in use, no errors, and the game starts without them). Chromium with software drawing. No real phone or graphics card was used. The 12 long test drives were not repeated, because roads, traffic and vehicle physics did not change.
 
