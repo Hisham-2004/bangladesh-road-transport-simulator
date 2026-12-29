@@ -4,7 +4,7 @@
 import * as T from '../vendor/three.module.min.js';
 // lift, gamma, gain, then vibrance (dull colours gain more than strong ones) and a limit on saturation
 const GRADE=`vec3 brtsGrade(vec3 c,vec3 lift,vec3 gam,vec3 gain,float vib){c=clamp(c,0.,1.);c=c*gain+lift*(1.-c);c=pow(max(c,vec3(0.)),1./gam);float l=dot(c,vec3(.2126,.7152,.0722)),hi=max(c.r,max(c.g,c.b)),lo=min(c.r,min(c.g,c.b)),s=hi-lo;c=mix(vec3(l),c,1.+vib*(1.-smoothstep(0.,.55,s)));c=mix(c,mix(vec3(l),c,.80),smoothstep(.45,.85,s));return clamp(c,0.,1.);}`;
-const BASE={lift:[.0015,.0018,.003],gam:[1.0,1.0,.985],gain:[1.015,1.0,.975],vib:.10};
+const BASE={lift:[.0015,.0018,.003],gam:[1.0,1.0,.985],gain:[1.015,1.0,.975],vib:.02};
 const v3=a=>`vec3(${a.map(x=>x.toFixed(4)).join(',')})`;
 export function installGrade(){const S=T.ShaderChunk;if(S.tonemapping_pars_fragment.includes('brtsGrade'))return;S.tonemapping_pars_fragment+=`\n#ifndef BRTS_GRADE\n#define BRTS_GRADE\n${GRADE}\n#endif\n`;S.tonemapping_fragment=`#if defined( TONE_MAPPING )\n gl_FragColor.rgb=brtsGrade(toneMapping(gl_FragColor.rgb),${v3(BASE.lift)},${v3(BASE.gam)},${v3(BASE.gain)},${BASE.vib.toFixed(3)});\n#else\n gl_FragColor.rgb=clamp(gl_FragColor.rgb,vec3(0.),vec3(48.)); // one bad pixel must not spread through the glow\n#endif`}
 export const GradeShader={name:'GradeShader',uniforms:{tDiffuse:{value:null},lift:{value:new T.Vector3(...BASE.lift)},gam:{value:new T.Vector3(...BASE.gam)},gain:{value:new T.Vector3(...BASE.gain)},vib:{value:BASE.vib},vig:{value:.20}},

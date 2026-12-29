@@ -1,5 +1,8 @@
 # Test results
 
+## Version 0.4.0, 29 December 2026
+141 checks passed, 0 failed: network 25, vehicle 19, career 22, traffic 17, browser 58 (3 new: photographs in use, no errors, and the game starts without them). Chromium with software drawing. No real phone or graphics card was used. The 12 long test drives were not repeated, because roads, traffic and vehicle physics did not change.
+
 ## Version 0.3.0, 29 December 2026
 138 checks passed, 0 failed: network 25, vehicle 19, career 22, traffic 17, browser 55. Chromium with software drawing. No real phone was used.
 

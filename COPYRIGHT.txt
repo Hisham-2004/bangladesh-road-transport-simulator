@@ -8,4 +8,6 @@ This notice covers the game's own code, art, sound and text. It does not cover:
 - data/roads.json: road shapes made from OpenStreetMap, © OpenStreetMap contributors,
   Open Database Licence (ODbL) 1.0, https://www.openstreetmap.org/copyright
   Anyone may use that one file under the ODbL.
+- assets/photo/: surfaces, leaves and clouds made from photographs by Poly Haven and ambientCG,
+  released into the public domain under CC0 1.0. The list is in docs/ASSET_REGISTER.md.
 Those keep their own licences.

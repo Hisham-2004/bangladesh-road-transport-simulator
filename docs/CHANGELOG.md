@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.4.0, 29 December 2026
+More realistic pictures, at Abrar's request. Backup first: tag `v0.3.0`, branch `realism-0.4`, copy in `bus-sim-backup-0.3.0`.
+
+| File | What changed |
+|---|---|
+| assets/photo/ (new, 4.7 MB) | Photographs of surfaces, leaves and clouds, CC0 |
+| tools/photo/build.py (new) | Makes those files from the source photographs |
+| js/photo.js (new) | Loads the photographs; the painted textures are used if they cannot be loaded |
+| js/ao.js (new) | `AOPass`: soft shade where surfaces meet, High and Ultra |
+| js/materials.js | Photographic ground, road and wall shaders with small bumps; leaves light evenly over the crown |
+| js/sky.js | Photographic clouds, tinted for the hour; the painted clouds remain as fallback |
+| js/flora.js | Fuller trees with photographed leaves; feather leaves for rain tree and krishnachura |
+| js/textures.js | Photographs under the painted walls, tin, thatch and shutters; darker, less cartoon-like shop goods; double-size sign atlas on High and Ultra |
+| js/chunks.js | `#relief`: balconies, sunshades, sills, air-conditioners and pipes on Medium and above, drawn near the camera |
+| js/playermodel.js | Road dust and rain streaks on paint; engine grille, seams and lamp frames on the coach |
+| js/post.js | Slightly less colour boost |
+
 ## 0.3.0, 29 December 2026
 Real road shapes from the OpenStreetMap export that Abrar supplied. Backup first: tag `v0.2.0`, branch `osm-roads-0.3`, copy in `bus-sim-backup-0.2.0`.
 
