@@ -19,7 +19,7 @@ High triangles in Dhaka (743k) are above the Medium budget; High has no phone ta
 
 **Frame rate on a real phone or computer has not been measured.** No frame rate is claimed. The game lowers its drawing resolution by itself when frames are slow.
 Download: about 1.5 MB before compression.
-Since 0.4.0 about 6.2 MB, of which 4.7 MB are photographs. Since 0.5.0 about 7.7 MB, with 1.4 MB for people.
+Since 0.4.0 about 6.2 MB, of which 4.7 MB are photographs. Since 0.5.0 about 7.9 MB, with 1.7 MB for people.
 
 ## Version 0.5.0 against 0.4.0, same machine, one after the other
 | Scene | Low | Medium | High |

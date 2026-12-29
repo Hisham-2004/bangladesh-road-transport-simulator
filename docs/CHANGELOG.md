@@ -5,7 +5,7 @@ More realistic people and traffic, chosen by Abrar. Backup first: tag `v0.4.0`, 
 
 | File | What changed |
 |---|---|
-| assets/people/ (new, 1.4 MB) | Eight figures with three levels of detail, and their picture |
+| assets/people/ (new, 1.7 MB) | Eight figures with three levels of detail, and their picture |
 | tools/people/ (new) | Makes those files from the CC0 MakeHuman data |
 | js/people.js (new) | Loads and draws the figures; walking, sitting, driving and pedalling in the vertex shader |
 | js/fleet.js (new) | Twelve traffic vehicles: smooth bodies, drawn panels, windows, lettering, rust and dust, turning wheels, seats |

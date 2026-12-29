@@ -6,8 +6,8 @@ import * as T from '../vendor/three.module.min.js';
 import {join,px} from './photo.js';
 export const PP={ok:false,cast:[],img:{}};
 export async function loadPeople(){const pic=n=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(Error('picture '+n));i.src=`assets/people/${n}.jpg`});
- const[b,c,a]=await Promise.all([fetch('assets/people/people.bin').then(r=>{if(!r.ok)throw Error('people.bin '+r.status);return r.arrayBuffer()}),pic('people'),pic('people-a')]);
- const d=new DataView(b);if(d.getUint32(0)!==0x50504c31)throw Error('people.bin');const n=d.getUint32(4,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,n)));PP.base=8+n;PP.buf=b;PP.cast=h.cast;PP.img={c,a};PP.ok=true}
+ const[b,c,a]=await Promise.all([fetch('assets/people/people.json').then(r=>{if(!r.ok)throw Error('people.json '+r.status);return r.json()}).then(j=>Uint8Array.from(atob(j.b64),c=>c.charCodeAt(0)).buffer),pic('people'),pic('people-a')]);
+ const d=new DataView(b);if(d.getUint32(0)!==0x50504c31)throw Error('people.json');const n=d.getUint32(4,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,n)));PP.base=8+n;PP.buf=b;PP.cast=h.cast;PP.img={c,a};PP.ok=true}
 export function peopleTex(q){const s=q.lite?1024:2048,D=new Uint8Array(s*s*4);join(px(PP.img.c,s,s),px(PP.img.a,s,s),D,0);const t=new T.DataTexture(D,s,s,T.RGBAFormat);t.colorSpace=T.SRGBColorSpace;t.flipY=false;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=q.lite?1:4;t.needsUpdate=true;return t}
 // one level of one figure. 'rig' = left leg, right leg, arm (+ left, - right), how far down the limb; 'pv' = pivots
 export function figure(c,l){const L=c.lod[Math.min(l,c.lod.length-1)],B=PP.base,V=L.v,J=c.J,g=new T.BufferGeometry(),p=new Int16Array(PP.buf,B+L.p,V*4),r=new Int8Array(PP.buf,B+L.r,V*4),P=new Float32Array(V*3),W=new Float32Array(V),R=new Float32Array(V*4),pv=new Float32Array(V*4);
